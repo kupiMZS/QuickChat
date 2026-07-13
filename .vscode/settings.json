@@ -1,0 +1,8 @@
+{
+    "omnisharp.dotnetPath": "/home/kabbo/dotnet/dotnet",
+    "omnisharp.enableRoslynAnalyzers": true,
+    "omnisharp.enableEditorConfigSupport": true,
+    "omnisharp.enableMsBuildLoadProjectsOnDemand": true,
+    "omnisharp.enableAsyncCompletion": true,
+    "dotnet.enablePackageRestore": true
+}

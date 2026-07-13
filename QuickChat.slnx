@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="QuickChat.Api/QuickChat.Api.csproj" />
+  <Project Path="QuickChat.Core/QuickChat.Core.csproj" />
+  <Project Path="QuickChat.Infrastructure/QuickChat.Infrastructure.csproj" />
+  <Project Path="QuickChat.Tests.Integration/QuickChat.Tests.Integration.csproj" />
+  <Project Path="QuickChat.Tests.Unit/QuickChat.Tests.Unit.csproj" />
+</Solution>

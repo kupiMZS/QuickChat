@@ -1,0 +1,6 @@
+@QuickChat.Api_HostAddress = http://localhost:5009
+
+GET {{QuickChat.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
