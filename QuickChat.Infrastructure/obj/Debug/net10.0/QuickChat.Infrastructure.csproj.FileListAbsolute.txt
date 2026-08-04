@@ -15,3 +15,4 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Infrastructure/obj/Debug/net10.0/QuickChat.Infrastructure.pdb
 /home/kabbo/Desktop/QuickChat/QuickChat.Infrastructure/obj/Debug/net10.0/QuickChat.Infrastructure.genruntimeconfig.cache
 /home/kabbo/Desktop/QuickChat/QuickChat.Infrastructure/obj/Debug/net10.0/ref/QuickChat.Infrastructure.dll
+/home/kabbo/Desktop/QuickChat/QuickChat.Infrastructure/obj/Debug/net10.0/QuickChat.Infrastructure.sourcelink.json

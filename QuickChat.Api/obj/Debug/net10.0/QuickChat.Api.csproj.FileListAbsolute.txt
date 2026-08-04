@@ -172,3 +172,4 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/QuickChat.Api.pdb
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/QuickChat.Api.genruntimeconfig.cache
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/ref/QuickChat.Api.dll
+/home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/QuickChat.Api.sourcelink.json
