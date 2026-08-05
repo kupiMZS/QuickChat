@@ -47,4 +47,14 @@ public class MessagesControllerTests : IClassFixture<CustomWebApplicationFactory
         var messages = await response.Content.ReadFromJsonAsync<List<object>>();
         messages.Should().NotBeNull();
     }
+
+    [Fact]
+    public async Task GetMessages_With_Invalid_Token_Should_Return_Unauthorized()
+    {
+        _client.DefaultRequestHeaders.Add("Authorization", "Bearer invalid_token");
+
+        var response = await _client.GetAsync("/api/Messages/room/1");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
 }
