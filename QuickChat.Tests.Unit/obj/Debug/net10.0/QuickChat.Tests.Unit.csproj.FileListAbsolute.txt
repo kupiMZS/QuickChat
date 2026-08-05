@@ -114,6 +114,7 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Unit/obj/Debug/net10.0/QuickChat.Tests.Unit.AssemblyInfoInputs.cache
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Unit/obj/Debug/net10.0/QuickChat.Tests.Unit.AssemblyInfo.cs
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Unit/obj/Debug/net10.0/QuickChat.Tests.Unit.csproj.CoreCompileInputs.cache
+/home/kabbo/Desktop/QuickChat/QuickChat.Tests.Unit/obj/Debug/net10.0/QuickChat.Tests.Unit.sourcelink.json
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Unit/obj/Debug/net10.0/QuickCha.92B6F6E9.Up2Date
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Unit/obj/Debug/net10.0/QuickChat.Tests.Unit.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Unit/obj/Debug/net10.0/refint/QuickChat.Tests.Unit.dll

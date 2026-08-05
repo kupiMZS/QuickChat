@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "PkjOQTCcJUk=",
+  "dgSpecHash": "9ZdibwatslI=",
   "success": true,
   "projectFilePath": "/home/kabbo/Desktop/QuickChat/QuickChat.Api/QuickChat.Api.csproj",
   "expectedPackageFiles": [
@@ -66,18 +66,5 @@
     "/home/kabbo/.nuget/packages/system.security.cryptography.pkcs/9.0.4/system.security.cryptography.pkcs.9.0.4.nupkg.sha512",
     "/home/kabbo/.nuget/packages/system.security.cryptography.protecteddata/9.0.4/system.security.cryptography.protecteddata.9.0.4.nupkg.sha512"
   ],
-  "logs": [
-    {
-      "code": "NU1903",
-      "level": "Warning",
-      "message": "Package 'Microsoft.OpenApi' 2.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc",
-      "projectPath": "/home/kabbo/Desktop/QuickChat/QuickChat.Api/QuickChat.Api.csproj",
-      "warningLevel": 1,
-      "filePath": "/home/kabbo/Desktop/QuickChat/QuickChat.Api/QuickChat.Api.csproj",
-      "libraryId": "Microsoft.OpenApi",
-      "targetGraphs": [
-        "net10.0"
-      ]
-    }
-  ]
+  "logs": []
 }

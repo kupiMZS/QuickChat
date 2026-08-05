@@ -157,6 +157,7 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/QuickChat.Api.csproj.CoreCompileInputs.cache
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/QuickChat.Api.MvcApplicationPartsAssemblyInfo.cs
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/QuickChat.Api.MvcApplicationPartsAssemblyInfo.cache
+/home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/QuickChat.Api.sourcelink.json
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/rjimswa.dswa.cache.json
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/rjsmrazor.dswa.cache.json
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/rjsmcshtml.dswa.cache.json
@@ -172,4 +173,3 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/QuickChat.Api.pdb
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/QuickChat.Api.genruntimeconfig.cache
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/ref/QuickChat.Api.dll
-/home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/QuickChat.Api.sourcelink.json

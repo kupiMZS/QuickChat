@@ -9,10 +9,10 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Infrastructure/obj/Debug/net10.0/QuickChat.Infrastructure.AssemblyInfoInputs.cache
 /home/kabbo/Desktop/QuickChat/QuickChat.Infrastructure/obj/Debug/net10.0/QuickChat.Infrastructure.AssemblyInfo.cs
 /home/kabbo/Desktop/QuickChat/QuickChat.Infrastructure/obj/Debug/net10.0/QuickChat.Infrastructure.csproj.CoreCompileInputs.cache
+/home/kabbo/Desktop/QuickChat/QuickChat.Infrastructure/obj/Debug/net10.0/QuickChat.Infrastructure.sourcelink.json
 /home/kabbo/Desktop/QuickChat/QuickChat.Infrastructure/obj/Debug/net10.0/QuickCha.A61B66C7.Up2Date
 /home/kabbo/Desktop/QuickChat/QuickChat.Infrastructure/obj/Debug/net10.0/QuickChat.Infrastructure.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Infrastructure/obj/Debug/net10.0/refint/QuickChat.Infrastructure.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Infrastructure/obj/Debug/net10.0/QuickChat.Infrastructure.pdb
 /home/kabbo/Desktop/QuickChat/QuickChat.Infrastructure/obj/Debug/net10.0/QuickChat.Infrastructure.genruntimeconfig.cache
 /home/kabbo/Desktop/QuickChat/QuickChat.Infrastructure/obj/Debug/net10.0/ref/QuickChat.Infrastructure.dll
-/home/kabbo/Desktop/QuickChat/QuickChat.Infrastructure/obj/Debug/net10.0/QuickChat.Infrastructure.sourcelink.json

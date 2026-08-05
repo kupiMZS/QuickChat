@@ -12,7 +12,7 @@ using QuickChat.Infrastructure.Data;
 namespace QuickChat.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260713101139_InitialCreate")]
+    [Migration("20260804095820_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -223,35 +223,6 @@ namespace QuickChat.Infrastructure.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.ToTable("Rooms");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            CreatedAt = new DateTime(2026, 7, 13, 10, 11, 39, 85, DateTimeKind.Utc).AddTicks(202),
-                            CreatedByUserId = 1,
-                            Description = "General discussion",
-                            IsPrivate = false,
-                            Name = "General"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            CreatedAt = new DateTime(2026, 7, 13, 10, 11, 39, 85, DateTimeKind.Utc).AddTicks(410),
-                            CreatedByUserId = 1,
-                            Description = "Random stuff",
-                            IsPrivate = false,
-                            Name = "Random"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            CreatedAt = new DateTime(2026, 7, 13, 10, 11, 39, 85, DateTimeKind.Utc).AddTicks(411),
-                            CreatedByUserId = 1,
-                            Description = "Tech talk",
-                            IsPrivate = false,
-                            Name = "Tech"
-                        });
                 });
 
             modelBuilder.Entity("QuickChat.Core.Entities.User", b =>
@@ -311,6 +282,9 @@ namespace QuickChat.Infrastructure.Migrations
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
+
+                    b.Property<string>("ProfilePictureUrl")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");

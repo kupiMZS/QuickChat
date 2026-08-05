@@ -6,8 +6,8 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Core/obj/Debug/net10.0/QuickChat.Core.AssemblyInfoInputs.cache
 /home/kabbo/Desktop/QuickChat/QuickChat.Core/obj/Debug/net10.0/QuickChat.Core.AssemblyInfo.cs
 /home/kabbo/Desktop/QuickChat/QuickChat.Core/obj/Debug/net10.0/QuickChat.Core.csproj.CoreCompileInputs.cache
+/home/kabbo/Desktop/QuickChat/QuickChat.Core/obj/Debug/net10.0/QuickChat.Core.sourcelink.json
 /home/kabbo/Desktop/QuickChat/QuickChat.Core/obj/Debug/net10.0/QuickChat.Core.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Core/obj/Debug/net10.0/refint/QuickChat.Core.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Core/obj/Debug/net10.0/QuickChat.Core.pdb
 /home/kabbo/Desktop/QuickChat/QuickChat.Core/obj/Debug/net10.0/ref/QuickChat.Core.dll
-/home/kabbo/Desktop/QuickChat/QuickChat.Core/obj/Debug/net10.0/QuickChat.Core.sourcelink.json

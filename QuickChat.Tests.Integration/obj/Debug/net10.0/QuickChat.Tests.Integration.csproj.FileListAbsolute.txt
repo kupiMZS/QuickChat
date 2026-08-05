@@ -553,6 +553,7 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/obj/Debug/net10.0/QuickChat.Tests.Integration.AssemblyInfoInputs.cache
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/obj/Debug/net10.0/QuickChat.Tests.Integration.AssemblyInfo.cs
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/obj/Debug/net10.0/QuickChat.Tests.Integration.csproj.CoreCompileInputs.cache
+/home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/obj/Debug/net10.0/QuickChat.Tests.Integration.sourcelink.json
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/obj/Debug/net10.0/QuickCha.D18FECAA.Up2Date
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/obj/Debug/net10.0/QuickChat.Tests.Integration.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/obj/Debug/net10.0/refint/QuickChat.Tests.Integration.dll

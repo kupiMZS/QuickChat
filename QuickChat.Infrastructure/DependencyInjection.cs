@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;  // ← This has AddHttpClient
+using QuickChat.Core.Interfaces;
 using QuickChat.Infrastructure.Data;
+using QuickChat.Infrastructure.Services;
 
 namespace QuickChat.Infrastructure
 {
@@ -16,6 +18,20 @@ namespace QuickChat.Infrastructure
                     configuration.GetConnectionString("DefaultConnection"),
                     b => b.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName)));
             
+            return services;
+        }
+
+        public static IServiceCollection AddAiServices(this IServiceCollection services)
+        {
+            // Register HttpClient for Ollama
+            services.AddHttpClient<IAiService, OllamaAiService>(client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
+
+            // Register the AI service
+            services.AddScoped<IAiService, OllamaAiService>();
+
             return services;
         }
     }

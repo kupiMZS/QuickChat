@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("QuickChat.Infrastructure")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9f5dd1e27074d1fa361af0f2f9f23cb81cb719ef")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4880f341a276a8af9cd01dbfc1c8ee22dceee7c4")]
 [assembly: System.Reflection.AssemblyProductAttribute("QuickChat.Infrastructure")]
 [assembly: System.Reflection.AssemblyTitleAttribute("QuickChat.Infrastructure")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

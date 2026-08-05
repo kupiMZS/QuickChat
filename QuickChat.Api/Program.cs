@@ -19,17 +19,12 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 // 3. Add Infrastructure (database)
-if (builder.Environment.IsEnvironment("Test"))
-{
-    builder.Services.AddDbContext<AppDbContext>(options =>
-        options.UseSqlServer("Server=localhost;Database=QuickChatTestDb_Integration;User Id=sa;Password=MyDev@2026;Trusted_Connection=false;Encrypt=false;TrustServerCertificate=true;"));
-}
-else
-{
-    builder.Services.AddInfrastructure(builder.Configuration);
-}
+builder.Services.AddInfrastructure(builder.Configuration);
 
-// 4. Add Identity (user management)
+// 4. Add AI Services - NEW!
+builder.Services.AddAiServices();
+
+// 5. Add Identity (user management)
 builder.Services.AddIdentity<User, Role>(options =>
 {
     options.Password.RequireDigit = true;
@@ -41,7 +36,7 @@ builder.Services.AddIdentity<User, Role>(options =>
 .AddEntityFrameworkStores<AppDbContext>()
 .AddDefaultTokenProviders();
 
-// 5. Add JWT Authentication
+// 6. Add JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var secretKey = Encoding.ASCII.GetBytes(
     jwtSettings["SecretKey"] ?? throw new InvalidOperationException("JWT SecretKey not configured"));
@@ -65,7 +60,7 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-// 6. Add CORS
+// 7. Add CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll",
@@ -83,35 +78,32 @@ var app = builder.Build();
 
 // ========== CONFIGURE MIDDLEWARE ==========
 
-// 1. Global exception handler
-app.UseMiddleware<global::QuickChat.Api.Middleware.GlobalExceptionMiddleware>();
-
-// 2. OpenAPI and Scalar UI
-if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Test"))
+// 1. OpenAPI and Scalar UI
+if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference("/scalar");
 }
 
-// 3. HTTPS redirection (skip in test environment)
+// 2. HTTPS redirection (skip in test environment)
 if (!app.Environment.IsEnvironment("Test"))
 {
     app.UseHttpsRedirection();
 }
 
-// 4. CORS
+// 3. CORS
 app.UseCors("AllowAll");
 
-// 5. Authentication
+// 4. Authentication
 app.UseAuthentication();
 
-// 6. Authorization
+// 5. Authorization
 app.UseAuthorization();
 
-// 7. Map controllers
+// 6. Map controllers
 app.MapControllers();
 
-// 8. Create database and seed data
+// 7. Create database and seed data
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();

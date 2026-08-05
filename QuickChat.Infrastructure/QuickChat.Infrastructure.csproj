@@ -10,16 +10,12 @@
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.9" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.9" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.9" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.9" />
     <PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="10.0.9" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\QuickChat.Core\QuickChat.Core.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Remove="ErrorHandlingTests.cs" />
-    <Compile Remove="HealthCheckTests.cs" />
   </ItemGroup>
 
 </Project>
