@@ -1,0 +1,7 @@
+# Performance test results
+performance-tests/results/
+*.k6
+
+# Test artifacts
+TestResults/
+*.trx
