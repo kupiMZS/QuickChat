@@ -7,6 +7,7 @@ using QuickChat.Infrastructure;
 using QuickChat.Infrastructure.Data;
 using Scalar.AspNetCore;
 using System.Text;
+using QuickChat.Api.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,7 +22,7 @@ builder.Services.AddOpenApi();
 // 3. Add Infrastructure (database)
 builder.Services.AddInfrastructure(builder.Configuration);
 
-// 4. Add AI Services - NEW!
+// 4. Add AI Services
 builder.Services.AddAiServices();
 
 // 5. Add Identity (user management)
@@ -58,9 +59,27 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwtSettings["Audience"],
         IssuerSigningKey = new SymmetricSecurityKey(secretKey)
     };
+    
+    // Add this for SignalR JWT authentication
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            var path = context.HttpContext.Request.Path;
+            if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/chathub"))
+            {
+                context.Token = accessToken;
+            }
+            return Task.CompletedTask;
+        }
+    };
 });
 
-// 7. Add CORS
+// 7. Add SignalR
+builder.Services.AddSignalR();
+
+// 8. Add CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll",
@@ -91,19 +110,41 @@ if (!app.Environment.IsEnvironment("Test"))
     app.UseHttpsRedirection();
 }
 
-// 3. CORS
+// Do not let the browser keep an old development client while the hub changes.
+if (app.Environment.IsDevelopment())
+{
+    app.Use(async (context, next) =>
+    {
+        if (context.Request.Path.Equals("/index.html") || context.Request.Path.Equals("/"))
+        {
+            context.Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
+            context.Response.Headers.Pragma = "no-cache";
+            context.Response.Headers.Expires = "0";
+        }
+
+        await next();
+    });
+}
+
+// 3. Serve static files (HTML, CSS, JS) - ADD THIS!
+app.UseStaticFiles();
+
+// 4. CORS
 app.UseCors("AllowAll");
 
-// 4. Authentication
+// 5. Authentication
 app.UseAuthentication();
 
-// 5. Authorization
+// 6. Authorization
 app.UseAuthorization();
 
-// 6. Map controllers
+// 7. Map controllers
 app.MapControllers();
 
-// 7. Create database and seed data
+// 8. Map SignalR Hub
+app.MapHub<ChatHub>("/chathub");
+
+// 9. Create database and seed data
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();

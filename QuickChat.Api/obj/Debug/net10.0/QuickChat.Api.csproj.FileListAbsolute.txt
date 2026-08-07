@@ -1,5 +1,6 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/appsettings.Development.json
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/appsettings.json
+/home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/QuickChat.Api.staticwebassets.runtime.json
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/QuickChat.Api.staticwebassets.endpoints.json
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/QuickChat.Api
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/QuickChat.Api.deps.json
@@ -173,3 +174,4 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/QuickChat.Api.pdb
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/QuickChat.Api.genruntimeconfig.cache
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/ref/QuickChat.Api.dll
+/home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/compressed/x24wim5mx9-{0}-n7ke6asj8t-n7ke6asj8t.gz
