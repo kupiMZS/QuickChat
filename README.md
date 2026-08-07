@@ -4,40 +4,25 @@
 
 ### AI-Powered Real-Time Chat API
 
-[![.NET Version](https://img.shields.io/badge/.NET-10.0-blueviolet)](https://dotnet.microsoft.com/)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![CI/CD Pipeline](https://img.shields.io/badge/CI%2FCD-Passing-brightgreen)]()
-[![Code Coverage](https://img.shields.io/badge/Coverage-92%25-brightgreen)]()
-[![Security Scan](https://img.shields.io/badge/Security-Passing-brightgreen)]()
-[![Tests](https://img.shields.io/badge/Tests-30%20Passing-brightgreen)]()
-[![AI](https://img.shields.io/badge/AI-Ollama-orange)]()
-[![Database](https://img.shields.io/badge/Database-SQL%20Server-blue)]()
-[![Docker](https://img.shields.io/badge/Docker-Ready-blue)]()
-[![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fyourusername%2Fquickchat%2Fmain%2Farm-template.json)
+[![.NET Version](https://img.shields.io/badge/.NET-10.0-blueviolet?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![AI](https://img.shields.io/badge/AI-Ollama-orange?style=for-the-badge&logo=ollama&logoColor=white)]()
+[![Database](https://img.shields.io/badge/Database-SQL%20Server-blue?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)]()
+[![SignalR](https://img.shields.io/badge/SignalR-Real--time-blueviolet?style=for-the-badge&logo=signalr&logoColor=white)]()
 
 </div>
 
 ---
 
-## 🌐 Live Demo
+## 🌐 Local Development URLs
 
-### Try the API Now!
-| Environment | URL |
+| Service | URL |
 |:---|:---|
-| **API Base URL** | `https://quickchat-api.azurewebsites.net` |
-| **API Documentation** | `https://quickchat-api.azurewebsites.net/scalar/v1` |
-| **Health Check** | `https://quickchat-api.azurewebsites.net/api/health` |
+| **API and root information** | `http://localhost:5009/` |
+| **API documentation (Development)** | `http://localhost:5009/scalar` |
+| **Health check** | `http://localhost:5009/api/health` |
+| **Chat client** | `http://localhost:5009/index.html` |
 
-### Demo Credentials
-```
-Username: demo@quickchat.com
-Password: Demo@2026
-```
-
-### Deployment Options
-[![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fyourusername%2Fquickchat%2Fmain%2Farm-template.json)
-[![Deploy to AWS](https://oneclick.amplifyapp.com/button.svg)](https://console.aws.amazon.com/amplify/home#/deploy?repo=https://github.com/yourusername/quickchat)
-[![Run on Google Cloud](https://deploy.cloud.run/button.svg)](https://deploy.cloud.run)
+Register users through `POST /api/auth/register`, then obtain separate JWTs through `POST /api/auth/login`. No hosted demo or pre-seeded demo account is included in this repository.
 
 ---
 
@@ -47,25 +32,27 @@ Password: Demo@2026
 <summary>Click to expand</summary>
 
 1. [Why QuickChat?](#-why-quickchat)
-2. [Live Demo](#-live-demo)
+2. [Local Development URLs](#-local-development-urls)
 3. [Features](#-features)
 4. [Architecture Overview](#-architecture-overview)
-5. [Technology Stack](#-technology-stack)
-6. [Performance Metrics](#-performance-metrics)
-7. [What You'll Learn](#-what-youll-learn)
-8. [Database Schema](#-database-schema)
-9. [API Endpoints](#-api-endpoints)
-10. [AI Integration](#-ai-integration)
-11. [Security Features](#-security-features)
-12. [Prerequisites](#-prerequisites)
-13. [Implementation Guide](#-implementation-guide)
-14. [Running the Project](#-running-the-project)
-15. [Testing](#-testing)
-16. [Deployment](#-deployment)
-17. [Contributing](#-contributing)
-18. [Resources](#-resources--further-reading)
-19. [FAQ](#-faq)
-20. [License](#-license)
+5. [Real-Time Communication](#-real-time-communication)
+6. [Technology Stack](#-technology-stack)
+7. [Performance Metrics](#-performance-metrics)
+8. [What You'll Learn](#-what-youll-learn)
+9. [Database Schema](#-database-schema)
+10. [API Endpoints](#-api-endpoints)
+11. [AI Integration](#-ai-integration)
+12. [Security Features](#-security-features)
+13. [Prerequisites](#-prerequisites)
+14. [Implementation Guide](#-implementation-guide)
+15. [Running the Project](#-running-the-project)
+16. [Testing](#-testing)
+17. [Deployment](#-deployment)
+18. [Troubleshooting](#-troubleshooting)
+19. [Contributing](#-contributing)
+20. [Resources](#-resources--further-reading)
+21. [FAQ](#-faq)
+22. [License](#-license)
 
 </details>
 
@@ -74,22 +61,24 @@ Password: Demo@2026
 ## 💡 Why QuickChat?
 
 ### The Problem
+
 | Issue | Why It's a Problem |
 |:---|:---|
 | **Complex deployment** | Matrix/Element require extensive setup |
 | **Expensive** | Slack charges $12+/user/month |
 | **No AI integration** | Most chat apps lack smart replies |
 | **Monolithic** | Hard to customize or extend |
-| **Poor documentation** | Complex to understand and modify |
+| **Poor real-time implementation** | Many solutions use polling instead of WebSockets |
 
 ### QuickChat's Solution
+
 | Problem | QuickChat's Answer |
 |:---|:---|
-| Complex deployment | **Docker-ready** - one command deploy |
-| Expensive | **Free & Open Source** |
+| Complex deployment | Small three-project solution with one API startup project |
+| Expensive | **Self-hosted and source-available**; add a license before redistribution |
 | No AI | **Built-in smart replies** with Ollama |
 | Monolithic | **Clean Architecture** - fully extendable |
-| Poor documentation | **Comprehensive docs** with examples |
+| Poor real-time | **SignalR WebSockets** with automatic reconnect |
 
 ### Who Should Use QuickChat?
 
@@ -107,40 +96,48 @@ Password: Demo@2026
 ## ✨ Features
 
 ### Core Features
+
 | Feature | Description | Status |
 |:---|:---|:---|
 | **User Authentication** | Secure JWT-based authentication with ASP.NET Core Identity | ✅ |
 | **User Registration & Login** | Complete user management system | ✅ |
-| **Real-time Messaging** | SignalR-powered instant messaging | ✅ |
-| **Chat Rooms** | Create and join chat rooms (General, Random, Tech) | ✅ |
-| **Message History** | Persistent message storage in SQL Server | ✅ |
+| **Real-time Messaging** | SignalR-powered instant messaging with WebSockets | ✅ |
+| **Chat Rooms** | Join numeric SignalR rooms; Room 1 is created on first use | ✅ |
+| **Message History** | Paginated message history with metadata | ✅ |
+| **Online/Offline Status** | Real-time user presence tracking | ✅ |
+| **@Mentions** | User notifications when mentioned | ✅ |
+| **Room Auto-Creation** | Default room created on first use | ✅ |
+| **Room Management** | Create, list, view, join, and leave rooms | ✅ |
 
 ### AI-Powered Features
+
 | Feature | Description | Status |
 |:---|:---|:---|
-| **Smart Reply Suggestions** | AI-generated reply suggestions using Ollama/OpenAI | ✅ |
+| **Smart Reply Suggestions** | AI-generated reply suggestions using local Ollama | ✅ |
 | **Context-Aware Responses** | Intelligent replies based on conversation context | ✅ |
-| **Low Latency** | Local AI model for fast responses (no API costs) | ✅ |
-| **Multiple AI Providers** | Support for Ollama, OpenAI, Azure OpenAI | ✅ |
+| **Local execution** | Ollama runs locally without a paid cloud API | ✅ |
+| **Local AI Provider** | Ollama using `llama3.2:3b` | ✅ |
 
 ### Security Features
+
 | Feature | Description | Status |
 |:---|:---|:---|
 | **JWT Authentication** | Industry-standard token-based authentication | ✅ |
+| **Multiple Claim Support** | Handles both NameIdentifier and Sub claims | ✅ |
 | **Password Hashing** | Secure password storage with ASP.NET Core Identity | ✅ |
-| **Rate Limiting** | Protection against API abuse | ✅ |
-| **Security Headers** | Protection against XSS, clickjacking, and MIME sniffing | ✅ |
-| **CORS Configuration** | Secure cross-origin resource sharing | ✅ |
+| **Protected endpoints** | `[Authorize]` on chat, room, message, and AI operations | ✅ |
+| **Development CORS policy** | Permissive `AllowAll`; restrict before production | ⚠️ |
 
 ### Developer Experience
+
 | Feature | Description | Status |
 |:---|:---|:---|
 | **Interactive API Docs** | Beautiful Scalar UI documentation | ✅ |
 | **OpenAPI Specification** | Auto-generated OpenAPI/Swagger documentation | ✅ |
 | **Comprehensive Testing** | Unit and integration tests | ✅ |
-| **Structured Logging** | Serilog with console and file sinks | ✅ |
-| **Health Checks** | Monitoring endpoints for production readiness | ✅ |
-| **Docker Support** | Containerized deployment | ✅ |
+| **Application Logging** | `ILogger` console diagnostics | ✅ |
+| **Health endpoints** | Basic status and database-connectivity checks | ✅ |
+| **Debug Panel** | Built-in client-side debugging | ✅ |
 
 ---
 
@@ -149,76 +146,145 @@ Password: Demo@2026
 ### High-Level Architecture
 
 ```mermaid
+%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
 graph TB
-    subgraph Client["Client Layer"]
-        A["🌐 Web App<br/>(React/Angular/Vue)"]
-        B["📱 Mobile App<br/>(Flutter/React Native)"]
-        C["🔌 API Client<br/>(Postman/curl)"]
+    subgraph Client["CLIENTS"]
+        A["<b>Browser chat client</b><br/>HTML · CSS · JavaScript"]
+        B["<b>API tools</b><br/>Scalar · curl · Postman"]
     end
 
-    subgraph Gateway["API Gateway Layer"]
-        D["🚀 QuickChat API<br/>(ASP.NET Core 10)"]
-        E["⚡ SignalR Hubs<br/>(Real-time WebSockets)"]
+    subgraph Api["ASP.NET CORE API"]
+        C["<b>REST controllers</b><br/>Auth · AI · Rooms · Messages · Health"]
+        D["<b>ChatHub</b><br/>SignalR rooms · messages · mentions"]
+        E["<b>JWT + Identity</b><br/>Authentication and users"]
     end
 
-    subgraph Services["Service Layer"]
-        F["🔐 Auth Service<br/>(JWT + Identity)"]
-        G["💬 Message Service<br/>(CRUD Operations)"]
-        H["🏠 Room Service<br/>(Room Management)"]
-        I["🤖 AI Service<br/>(Smart Replies)"]
+    subgraph Services["APPLICATION SERVICES"]
+        F["<b>EF Core</b><br/>Identity and chat persistence"]
+        G["<b>Ollama service</b><br/>Smart-reply generation"]
     end
 
-    subgraph Data["Data Layer"]
-        J["🗄️ Entity Framework Core<br/>(ORM)"]
-        K["📊 SQL Server<br/>(Database)"]
-        L["⚡ Redis Cache<br/>(Performance)"]
-        M["🧠 Ollama/OpenAI<br/>(AI Model)"]
+    subgraph Data["EXTERNAL DEPENDENCIES"]
+        H[("<b>SQL Server</b><br/>Users · rooms · messages")]
+        I["<b>Ollama</b><br/>llama3.2:3b"]
     end
 
-    A --> D
-    B --> D
-    C --> D
+    A -->|WebSocket| D
+    A -->|HTTP + JWT| C
+    B -->|HTTP + JWT| C
+    C --> E
     D --> E
+    C --> F
     D --> F
-    D --> G
-    D --> H
-    D --> I
-    F --> J
-    G --> J
-    H --> J
-    I --> M
-    J --> K
-    J --> L
+    C --> G
+    F --> H
+    G --> I
 
-    classDef client fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000
-    classDef gateway fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
-    classDef services fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000
-    classDef data fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000
-    
-    class A,B,C client
-    class D,E gateway
-    class F,G,H,I services
-    class J,K,L,M data
+    classDef client fill:#19324d,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
+    classDef gateway fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
+    classDef services fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
+    classDef data fill:#4a2b12,stroke:#fb923c,stroke-width:2px,color:#f8fafc
+
+    class A,B client
+    class C,D,E gateway
+    class F,G services
+    class H,I data
 ```
+
+### SignalR Real-Time Architecture
+
+```mermaid
+%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
+graph TD
+    subgraph Clients["CONNECTED CLIENTS"]
+        direction LR
+        C1["<b>Alice</b><br/>connection A"]
+        C2["<b>Bob</b><br/>connection B"]
+    end
+
+    subgraph Hub["SIGNALR HUB"]
+        direction LR
+        H1["<b>Connect</b><br/>resolve authenticated user"]
+        H2["<b>JoinRoom</b><br/>add connection to group"]
+        H3["<b>SendMessage</b><br/>validate · save · broadcast"]
+    end
+
+    subgraph Runtime["ROOM DELIVERY"]
+        G1["<b>room-1 group</b><br/>active connections"]
+        N1["<b>OthersInGroup</b><br/>deliver to other members"]
+    end
+
+    subgraph Storage["PERSISTENCE"]
+        S1[("<b>UserRooms</b><br/>membership")]
+        S2[("<b>Messages</b><br/>history")]
+    end
+
+    C1 --> H1
+    C2 --> H1
+    H1 --> H2
+    H2 --> G1
+    H2 --> S1
+    C1 -->|message| H3
+    H3 --> S2
+    H3 --> N1
+    N1 --> C2
+
+    style Clients fill:#19324d,stroke:#38bdf8,stroke-width:2px,color:#f8fafc
+    style Hub fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
+    style Runtime fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
+    style Storage fill:#4a2b12,stroke:#fb923c,stroke-width:2px,color:#f8fafc
+```
+
+### Real-Time Message Flow
+
+```mermaid
+%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
+sequenceDiagram
+    autonumber
+    participant UserA as 👤 User A<br/>(Alice)
+    participant Hub as ⚡ ChatHub<br/>(SignalR)
+    participant DB as 💾 SQL Server
+    participant UserB as 👤 User B<br/>(Bob)
+
+    UserA->>Hub: SendMessage(roomId, "Hello @Bob!")
+    activate Hub
+
+    Hub->>Hub: Validate User (JWT Claim)
+    Hub->>Hub: Validate Room Membership
+    Hub->>DB: Save Message
+    activate DB
+    DB-->>Hub: Message Saved
+    deactivate DB
+
+    Hub->>UserB: ReceiveMessage("Hello @Bob!")
+    Note over UserB: 💬 Message appears<br/>instantly
+
+    Hub->>UserA: Return messageData
+    Note over UserA: 📤 Sender sees<br/>their own message
+
+    Hub->>Hub: Process @Bob mention
+    Hub->>UserB: Mentioned("Alice", "Hello @Bob!")
+    Note over UserB: 🔔 You were mentioned<br/>by Alice
+
+    deactivate Hub
+```
+
 
 ### Request Flow
 
 ```mermaid
+%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
 sequenceDiagram
     autonumber
     participant Client as 🌐 Client
     participant API as 🚀 QuickChat API
-    participant Auth as 🔐 JWT Auth
-    participant Service as ⚙️ Business Service
+    participant Service as ⚙️ Controller / Hub
     participant DB as 💾 Database
-    
+
     Client->>API: HTTP Request
     activate API
-    API->>Auth: Validate Token
-    activate Auth
+    API->>API: Validate JWT
     alt Token Valid
-        Auth-->>API: ✅ Token Valid
-        deactivate Auth
         API->>Service: Process Request
         activate Service
         Service->>DB: Query/Update Data
@@ -229,314 +295,132 @@ sequenceDiagram
         deactivate Service
         API-->>Client: ✅ JSON Response
     else Token Invalid
-        Auth-->>API: ❌ Token Invalid
-        deactivate Auth
         API-->>Client: ❌ 401 Unauthorized
     end
     deactivate API
 ```
 
-### User Registration Flow
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant User as 👤 User
-    participant API as 🚀 QuickChat API
-    participant DB as 💾 SQL Server
-
-    User->>API: POST /api/Auth/register
-    activate API
-    API->>DB: Check if user exists
-    activate DB
-    DB-->>API: User doesn't exist
-    deactivate DB
-    API->>DB: Create new user
-    activate DB
-    DB-->>API: User created
-    deactivate DB
-    API-->>User: ✅ 200 OK {message}
-    deactivate API
-```
-
-### User Login Flow
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant User as 👤 User
-    participant API as 🚀 QuickChat API
-    participant DB as 💾 SQL Server
-    participant JWT as 🔑 JWT Generator
-
-    User->>API: POST /api/Auth/login
-    activate API
-    API->>DB: Find user by username
-    activate DB
-    DB-->>API: User found
-    deactivate DB
-    API->>API: Verify password
-    API->>JWT: Generate JWT Token
-    activate JWT
-    JWT-->>API: Token generated
-    deactivate JWT
-    API-->>User: ✅ 200 OK {token}
-    deactivate API
-```
-
-### Smart Reply Flow
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant User as 👤 User
-    participant API as 🚀 QuickChat API
-    participant Auth as 🔐 JWT Auth
-    participant AI as 🧠 Ollama/OpenAI
-
-    User->>API: POST /api/Ai/smartreply
-    activate API
-    API->>Auth: Validate token
-    activate Auth
-    Auth-->>API: ✅ Token valid
-    deactivate Auth
-    API->>API: Extract message
-    API->>AI: Generate smart reply
-    activate AI
-    Note over AI: 🔄 Processing<br/>~500ms
-    AI-->>API: AI response
-    deactivate AI
-    API-->>User: ✅ 200 OK {reply}
-    deactivate API
-```
-
-### Real-Time Message Flow
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant UserA as 👤 User A
-    participant Hub as ⚡ SignalR Hub
-    participant UserB as 👤 User B
-    participant DB as 💾 SQL Server
-
-    UserA->>Hub: SendMessage(roomId, message)
-    activate Hub
-    Hub->>DB: Save message
-    activate DB
-    DB-->>Hub: Message saved
-    deactivate DB
-    Hub->>UserB: ReceiveMessage(message)
-    Note over UserB: 💬 Message appears<br/>instantly
-    deactivate Hub
-```
-
 ### CI/CD Pipeline
 
 ```mermaid
-graph LR
-    A["📤 Code Push"] --> B["🔧 GitHub Actions"]
-    B --> C["📦 dotnet restore"]
-    C --> D["🔨 dotnet build"]
-    D --> E["🧪 dotnet test"]
-    E --> F["🔍 SonarCloud Scan"]
-    F --> G["🐳 Docker Build"]
-    G --> H["📦 Push to Registry"]
-    H --> I["🚀 Deploy to Azure/AWS"]
-    I --> J["✅ Production"]
+%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
+flowchart TD
+    A["<b>Push or pull request</b><br/>main · develop"]
+    B["<b>GitHub Actions</b><br/>Ubuntu runner + SQL Server 2022"]
+    C["<b>Restore and build</b><br/>dotnet restore · dotnet build"]
+    D["<b>Unit tests</b><br/>QuickChat.Tests.Unit"]
+    E["<b>Integration tests</b><br/>QuickChat.Tests.Integration"]
 
-    style A fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000
-    style B fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
-    style C fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000
-    style D fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000
-    style E fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000
-    style F fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000
-    style G fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000
-    style H fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000
-    style I fill:#fce4ec,stroke:#c62828,stroke-width:2px,color:#000
-    style J fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px,color:#000
+    A --> B --> C
+    C --> D
+    C --> E
+
+    style A fill:#19324d,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
+    style B fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
+    style C fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
+    style D fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
+    style E fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
 ```
 
-### Security Layers
-
-```mermaid
-graph TD
-    subgraph L1["Layer 1: Transport Security"]
-        T1["✅ HTTPS + HSTS"]
-        T2["✅ TLS 1.2+"]
-        T3["✅ Secure Cookies"]
-    end
-
-    subgraph L2["Layer 2: Authentication"]
-        A1["✅ JWT Bearer Tokens"]
-        A2["✅ ASP.NET Core Identity"]
-        A3["✅ Password Hashing"]
-        A4["✅ Account Lockout"]
-    end
-
-    subgraph L3["Layer 3: Authorization"]
-        Z1["✅ Role-Based Access"]
-        Z2["✅ Policy-Based Auth"]
-        Z3["✅ Claims-Based Permissions"]
-    end
-
-    subgraph L4["Layer 4: Request Security"]
-        R1["✅ Rate Limiting"]
-        R2["✅ Security Headers"]
-        R3["✅ Input Validation"]
-        R4["✅ CORS Configuration"]
-    end
-
-    subgraph L5["Layer 5: Monitoring"]
-        M1["✅ Serilog Logging"]
-        M2["✅ Global Exception Handler"]
-        M3["✅ Health Checks"]
-    end
-
-    L1 --> L2 --> L3 --> L4 --> L5
-
-    classDef transport fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000
-    classDef auth fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
-    classDef authz fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000
-    classDef request fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000
-    classDef monitor fill:#fce4ec,stroke:#c62828,stroke-width:2px,color:#000
-    
-    class T1,T2,T3 transport
-    class A1,A2,A3,A4 auth
-    class Z1,Z2,Z3 authz
-    class R1,R2,R3,R4 request
-    class M1,M2,M3 monitor
-```
 
 ---
 
 ## 🛠️ Technology Stack
 
 ```mermaid
+%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
 graph TD
-    subgraph Frontend["Frontend"]
-        React["⚛️ React"]
-        Angular["🅰️ Angular"]
-        Vue["🟢 Vue"]
+    subgraph Frontend["BROWSER CLIENT"]
+        HTML["<b>HTML + CSS</b><br/>vanilla JavaScript"]
+        SignalRClient["<b>SignalR client</b><br/>WebSocket transport"]
     end
 
-    subgraph Backend["Backend"]
-        DotNet["🚀 .NET 10"]
-        CSharp["📝 C# 12"]
-        SignalR["⚡ SignalR"]
-        Identity["🔐 Identity"]
+    subgraph Backend["BACKEND"]
+        DotNet["<b>.NET 10</b><br/>ASP.NET Core Web API"]
+        SignalR["<b>SignalR</b><br/>real-time hub"]
+        Identity["<b>Identity + JWT</b><br/>users and authentication"]
     end
 
-    subgraph Database["Database"]
-        SQL["📊 SQL Server"]
-        EF["🗄️ EF Core"]
-        Redis["⚡ Redis"]
+    subgraph Database["DATA"]
+        EF["<b>EF Core 10</b><br/>SQL Server provider"]
+        SQL["<b>SQL Server</b><br/>persistent storage"]
     end
 
     subgraph AI["AI"]
-        Ollama["🦙 Ollama"]
-        OpenAI["🤖 OpenAI"]
+        Ollama["<b>Ollama</b><br/>llama3.2:3b"]
     end
 
-    subgraph DevOps["DevOps"]
-        Docker["🐳 Docker"]
-        GitHub["🔧 GitHub Actions"]
-        Azure["☁️ Azure/AWS"]
+    subgraph DevOps["TEST AND AUTOMATION"]
+        Tests["<b>xUnit</b><br/>unit + integration tests"]
+        GitHub["<b>GitHub Actions</b><br/>build and test"]
     end
 
-    React --> DotNet
-    Angular --> DotNet
-    Vue --> DotNet
+    HTML --> SignalRClient --> SignalR
+    HTML --> DotNet
     DotNet --> SignalR
     DotNet --> Identity
     DotNet --> EF
     EF --> SQL
     DotNet --> Ollama
-    DotNet --> OpenAI
-    Docker --> Azure
-    GitHub --> Docker
+    GitHub --> Tests
 
-    classDef frontend fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000
-    classDef backend fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
-    classDef database fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000
-    classDef ai fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000
-    classDef devops fill:#fce4ec,stroke:#c62828,stroke-width:2px,color:#000
-    
-    class React,Angular,Vue frontend
-    class DotNet,CSharp,SignalR,Identity backend
-    class SQL,EF,Redis database
-    class Ollama,OpenAI ai
-    class Docker,GitHub,Azure devops
+    classDef frontend fill:#19324d,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
+    classDef backend fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
+    classDef database fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
+    classDef ai fill:#4a2b12,stroke:#fb923c,stroke-width:2px,color:#f8fafc
+    classDef devops fill:#4a1d2b,stroke:#fb7185,stroke-width:2px,color:#f8fafc
+
+    class HTML,SignalRClient frontend
+    class DotNet,SignalR,Identity backend
+    class SQL,EF database
+    class Ollama ai
+    class Tests,GitHub devops
 ```
 
-### Technology Comparison
+### Key Package Versions
 
-| Feature | QuickChat | Alternative 1 | Alternative 2 |
-|:---|:---|:---|:---|
-| **Framework** | .NET 10 | Django (Python) | Spring Boot (Java) |
-| **Real-time** | SignalR | Django Channels | WebSocket API |
-| **AI Integration** | Ollama/OpenAI | Custom ML | Basic NLP |
-| **API Docs** | Scalar | Swagger UI | ReDoc |
-| **Testing** | xUnit | PyTest | JUnit |
-| **Performance** | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ |
+| Component | Version in this repository |
+|:---|:---|
+| .NET target framework | `net10.0` |
+| ASP.NET Core / EF Core packages | `10.0.9` |
+| Scalar.AspNetCore | `2.16.11` |
+| xUnit | `2.9.x` |
+| Testcontainers.MsSql | `4.13.0` |
 
 ---
 
 ## ⚡ Performance Metrics
 
-### Key Performance Indicators
+### Load-Test Profile
 
-| Metric | Value | Benchmark | Status |
-|:---|:---|:---|:---|
-| **API Response Time (Avg)** | < 50ms | < 100ms | ✅ Excellent |
-| **Concurrent Users** | 1,000+ | 500+ | ✅ Scalable |
-| **Message Latency (SignalR)** | < 100ms | < 200ms | ✅ Real-time |
-| **AI Reply Generation** | ~500ms | < 1s | ✅ Fast |
-| **Database Query Time** | < 10ms | < 20ms | ✅ Optimized |
-| **Uptime** | 99.99% | 99.9% | ✅ Enterprise |
-| **Memory Usage** | ~150MB | < 500MB | ✅ Efficient |
-| **CPU Usage** | ~15% | < 30% | ✅ Lightweight |
-
-### Load Testing Results
+The repository includes [`performance-tests/load-test.js`](performance-tests/load-test.js). It defines a k6 workload and acceptance thresholds; it does **not** contain committed benchmark results.
 
 ```mermaid
-graph LR
-    subgraph Response["Response Time (ms)"]
-        Min["🟢 Min: 12ms"]
-        Avg["🔵 Avg: 48ms"]
-        Max["🔴 Max: 245ms"]
-        P95["🟡 P95: 98ms"]
-    end
+%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
+flowchart TD
+    A["<b>Ramp up</b><br/>10 virtual users · 30 seconds"]
+    B["<b>Sustain</b><br/>20 virtual users · 1 minute"]
+    C["<b>Peak</b><br/>50 virtual users · 1 minute"]
+    D["<b>Ramp down</b><br/>0 virtual users · 30 seconds"]
+    E["<b>Acceptance thresholds</b><br/>p95 &lt; 500 ms · failures &lt; 1%"]
 
-    subgraph Success["Success Rate"]
-        SuccessRate["🟢 Success: 99.98%"]
-        FailureRate["🔴 Failure: 0.02%"]
-    end
+    A --> B --> C --> D --> E
 
-    classDef min fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px,color:#000
-    classDef avg fill:#bbdefb,stroke:#1565c0,stroke-width:2px,color:#000
-    classDef max fill:#ffcdd2,stroke:#c62828,stroke-width:2px,color:#000
-    classDef p95 fill:#fff9c4,stroke:#f57f17,stroke-width:2px,color:#000
-    classDef success fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px,color:#000
-    classDef failure fill:#ffcdd2,stroke:#c62828,stroke-width:2px,color:#000
-    
-    class Min min
-    class Avg avg
-    class Max max
-    class P95 p95
-    class SuccessRate success
-    class FailureRate failure
+    style A fill:#19324d,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
+    style B fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
+    style C fill:#4a3808,stroke:#fbbf24,stroke-width:2px,color:#f8fafc
+    style D fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
+    style E fill:#4a2b12,stroke:#fb923c,stroke-width:2px,color:#f8fafc
 ```
 
 ### Performance Optimization Techniques
 
 | Technique | Implementation | Impact |
 |:---|:---|:---|
-| **Response Caching** | Redis caching | 70% faster responses |
-| **Database Indexing** | Proper indexes on foreign keys | 40% faster queries |
-| **Asynchronous Programming** | Async/await throughout | Better resource utilization |
-| **Connection Pooling** | SQL Server connection pooling | 30% faster DB access |
-| **JSON Serialization** | System.Text.Json | 20% faster serialization |
+| **Asynchronous I/O** | EF Core, SignalR, and Ollama calls use async APIs | Avoids blocking request threads |
+| **Connection pooling** | SQL Server provider defaults | Reuses database connections |
+| **JSON serialization** | ASP.NET Core defaults and `System.Text.Json` | Built-in JSON handling |
+| **Targeted broadcast** | `Clients.OthersInGroup` | Avoids echoing a group event to the sender |
 
 ---
 
@@ -547,49 +431,53 @@ graph LR
 | Module | Topics Covered | Hours |
 |:---|:---|:---|
 | **Module 1: Core .NET 10 API** | RESTful API design, Dependency Injection, Middleware | 8 hrs |
-| **Module 2: Authentication** | JWT, ASP.NET Core Identity, Security Best Practices | 6 hrs |
-| **Module 3: AI Integration** | LLM integration, Prompt Engineering, Ollama/OpenAI | 4 hrs |
-| **Module 4: Real-time Communication** | SignalR, WebSockets, Real-time Architecture | 5 hrs |
+| **Module 2: Authentication** | JWT, Multiple Claim Support, ASP.NET Core Identity | 6 hrs |
+| **Module 3: Real-time Communication** | SignalR, WebSockets, Groups, Broadcasting | 5 hrs |
+| **Module 4: AI Integration** | Local LLM integration, prompt design, Ollama | 4 hrs |
 | **Module 5: Database Design** | EF Core, SQL Server, Migrations, Indexing | 5 hrs |
 | **Module 6: Testing** | xUnit, Integration Tests, Mocking, Test Coverage | 4 hrs |
-| **Module 7: DevOps** | Docker, CI/CD, Cloud Deployment (Azure/AWS) | 6 hrs |
+| **Module 7: Automation** | GitHub Actions build and test workflow | 3 hrs |
 | **Module 8: Documentation** | OpenAPI, Scalar, README Writing | 3 hrs |
 
-**Total Learning Investment:** ~40 hours (One intensive week)
+The time required depends on your .NET, SQL Server, SignalR, and Ollama experience.
 
 ### Skill Progression
 
 ```mermaid
+%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
 graph LR
     A["👶 Beginner"] --> B["📘 Basic .NET"]
     B --> C["🚀 QuickChat"]
     C --> D["🧠 Advanced .NET + AI"]
     D --> E["👨‍💻 Expert/Architect"]
-    
-    style A fill:#ffcdd2,stroke:#c62828,stroke-width:2px,color:#000
-    style B fill:#fff9c4,stroke:#f57f17,stroke-width:2px,color:#000
-    style C fill:#bbdefb,stroke:#1565c0,stroke-width:2px,color:#000
-    style D fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px,color:#000
-    style E fill:#e1bee7,stroke:#7b1fa2,stroke-width:2px,color:#000
+
+    style A fill:#4a1d2b,stroke:#fb7185,stroke-width:2px,color:#f8fafc
+    style B fill:#4a3808,stroke:#fbbf24,stroke-width:2px,color:#f8fafc
+    style C fill:#1e3a5f,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
+    style D fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
+    style E fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
 ```
 
 ### Skills You'll Master
 
 | Skill Category | Specific Skills |
 |:---|:---|
-| **Backend Development** | REST APIs, Microservices, Clean Architecture |
-| **Security** | JWT Authentication, Identity, Encryption |
-| **AI/ML Integration** | LLM APIs, Prompt Engineering |
+| **Backend Development** | ASP.NET Core controllers, dependency injection, layered projects |
 | **Real-time Systems** | WebSockets, SignalR, Event-driven Design |
+| **Security** | JWT Authentication, Multiple Claim Resolution, Identity |
+| **AI/ML Integration** | LLM APIs, Prompt Engineering |
 | **Database** | ORM, SQL, Performance Tuning |
 | **Testing** | Unit, Integration, Mocking |
-| **DevOps** | Docker, CI/CD, Cloud Services |
+| **Automation** | GitHub Actions build and test workflow |
 
 ---
 
 ## 🗄️ Database Schema
 
+### Identity tables
+
 ```mermaid
+%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
 erDiagram
     AspNetUsers {
         int Id PK
@@ -599,25 +487,33 @@ erDiagram
         datetime CreatedAt
         bit IsOnline
     }
-    
+
     AspNetRoles {
         int Id PK
         string Name
         string NormalizedName
     }
-    
+
     AspNetUserRoles {
         int UserId PK
         int RoleId PK
     }
-    
-    UserRooms {
-        int UserId PK
-        int RoomId PK
-        datetime JoinedAt
-        datetime LastReadAt
+
+    AspNetUsers ||--o{ AspNetUserRoles : "has"
+    AspNetRoles ||--o{ AspNetUserRoles : "has"
+```
+
+### Chat-domain tables
+
+```mermaid
+%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
+erDiagram
+    AspNetUsers {
+        int Id PK
+        string UserName
+        string DisplayName
     }
-    
+
     Rooms {
         int Id PK
         string Name
@@ -626,7 +522,7 @@ erDiagram
         int CreatedByUserId FK
         bit IsPrivate
     }
-    
+
     Messages {
         int Id PK
         string Content
@@ -635,11 +531,17 @@ erDiagram
         int RoomId FK
         bit IsDeleted
     }
-    
-    AspNetUsers ||--o{ AspNetUserRoles : "has"
-    AspNetRoles ||--o{ AspNetUserRoles : "has"
-    AspNetUsers ||--o{ UserRooms : "has"
-    Rooms ||--o{ UserRooms : "has"
+
+    UserRooms {
+        int UserId PK
+        int RoomId PK
+        datetime JoinedAt
+        datetime LastReadAt
+    }
+
+    AspNetUsers ||--o{ Rooms : "creates"
+    AspNetUsers ||--o{ UserRooms : "joins"
+    Rooms ||--o{ UserRooms : "has members"
     AspNetUsers ||--o{ Messages : "sends"
     Rooms ||--o{ Messages : "contains"
 ```
@@ -667,33 +569,44 @@ erDiagram
 #### Authentication
 
 | Method | Endpoint | Description | Auth | Request | Response |
-|:---|:---|:---|:---|:---|:---|
+|:---|:---|:---|:---:|:---|:---|
 | `POST` | `/api/Auth/register` | Register new user | ❌ | `{ username, email, displayName, password }` | `{ message }` |
-| `POST` | `/api/Auth/login` | Login and get token | ❌ | `{ username, password }` | `{ token, username, displayName }` |
+| `POST` | `/api/Auth/login` | Login and get token | ❌ | `{ username, password }` | `{ token }` |
 
 #### Messages
 
 | Method | Endpoint | Description | Auth | Request | Response |
-|:---|:---|:---|:---|:---|:---|
-| `GET` | `/api/Messages/room/{roomId}` | Get messages | ✅ | `roomId` (path) | `[ { id, content, sentAt, userId, displayName } ]` |
+|:---|:---|:---|:---:|:---|:---|
+| `GET` | `/api/Messages/room/{roomId}` | Get paginated message history | ✅ | `roomId` (path), `page`, `pageSize` (query) | `{ data, pagination }` |
+
+Message delivery is not an HTTP controller action. Authenticated clients connect to `/chathub` and invoke `SendMessage(roomId, content)`.
+
+| SignalR method | Purpose | Result |
+|:---|:---|:---|
+| `JoinRoom(roomId)` | Join the connection to a room group | `JoinedRoom` event |
+| `LeaveRoom(roomId)` | Leave the active room group | `LeftRoom` event |
+| `SendMessage(roomId, content)` | Persist and broadcast a message | Saved message object |
 
 #### Rooms
 
 | Method | Endpoint | Description | Auth | Request | Response |
-|:---|:---|:---|:---|:---|:---|
-| `GET` | `/api/Rooms` | Get all rooms | ✅ | - | `[ { id, name, description, isPrivate } ]` |
-| `POST` | `/api/Rooms` | Create new room | ✅ | `{ name, description, isPrivate }` | `{ id, name, description, isPrivate }` |
+|:---|:---|:---|:---:|:---|:---|
+| `GET` | `/api/Rooms` | Get all rooms the user is a member of | ✅ | - | `[ { id, name, description, isPrivate, createdAt, memberCount, createdByUser } ]` |
+| `POST` | `/api/Rooms` | Create a new room | ✅ | `{ name, description, isPrivate }` | `{ id, name, description, isPrivate, createdAt, createdByUserId, memberCount }` |
+| `GET` | `/api/Rooms/{id}` | Get a specific room by ID | ✅ | `id` (path) | `{ id, name, description, isPrivate, createdAt, memberCount, createdByUser, isMember }` |
+| `POST` | `/api/Rooms/{roomId}/join` | Join a room | ✅ | `roomId` (path) | `{ message }` |
+| `POST` | `/api/Rooms/{roomId}/leave` | Leave a room | ✅ | `roomId` (path) | `{ message }` |
 
 #### AI
 
 | Method | Endpoint | Description | Auth | Request | Response |
-|:---|:---|:---|:---|:---|:---|
+|:---|:---|:---|:---:|:---|:---|
 | `POST` | `/api/Ai/smartreply` | Get smart reply | ✅ | `{ message }` | `{ reply }` |
 
 #### Health
 
 | Method | Endpoint | Description | Auth | Request | Response |
-|:---|:---|:---|:---|:---|:---|
+|:---|:---|:---|:---:|:---|:---|
 | `GET` | `/api/health` | Basic health check | ❌ | - | `{ status, timestamp, version }` |
 | `GET` | `/api/health/detailed` | Detailed health | ❌ | - | `{ status, timestamp, version, database }` |
 | `GET` | `/` | API info | ❌ | - | `{ name, version, documentation, endpoints }` |
@@ -713,6 +626,20 @@ curl -X POST http://localhost:5009/api/Auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"alice","password":"Password123!"}'
 
+# Create a Room
+curl -X POST http://localhost:5009/api/Rooms \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{"name":"Gaming","description":"Video games discussion","isPrivate":false}'
+
+# Get All Rooms
+curl -X GET http://localhost:5009/api/Rooms \
+  -H "Authorization: Bearer YOUR_TOKEN"
+
+# Get Message History
+curl -X GET "http://localhost:5009/api/Messages/room/1?page=1&pageSize=10" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+
 # Get Smart Reply
 curl -X POST http://localhost:5009/api/Ai/smartreply \
   -H "Content-Type: application/json" \
@@ -727,96 +654,108 @@ curl -X POST http://localhost:5009/api/Ai/smartreply \
 ### Smart Reply Flow
 
 ```mermaid
+%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
 graph LR
     A["👤 User sends message"] --> B["⚙️ API processes request"]
     B --> C["🧠 AI Model generates response"]
     C --> D["💡 User receives suggestion"]
-    
-    style A fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000
-    style B fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
-    style C fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000
-    style D fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px,color:#000
+
+    style A fill:#19324d,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
+    style B fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
+    style C fill:#4a2b12,stroke:#fb923c,stroke-width:2px,color:#f8fafc
+    style D fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
 ```
 
-### AI Providers Comparison
+### Current AI Configuration
 
-| Provider | Cost | Quality | Setup | Latency | Best For |
-|:---|:---|:---|:---|:---|:---|
-| **Ollama** | Free | Good | Local | ~500ms | Development, privacy |
-| **OpenAI** | Paid | Excellent | Cloud | ~200ms | Production, accuracy |
-| **Azure OpenAI** | Paid | Excellent | Enterprise | ~200ms | Enterprise, compliance |
-| **Anthropic Claude** | Paid | Very Good | Cloud | ~250ms | Advanced reasoning |
+The current implementation uses one local provider:
 
-### AI Configuration Options
+| Setting | Current value |
+|:---|:---|
+| Provider | Ollama |
+| Ollama URL | `http://localhost:11434/api/generate` |
+| Model | `llama3.2:3b` |
+| HTTP timeout | 30 seconds |
+| QuickChat route | `POST /api/ai/smartreply` (JWT required) |
 
-```json
-{
-  "AI": {
-    "Provider": "Ollama",
-    "Ollama": {
-      "Model": "llama3.2:3b",
-      "Temperature": 0.7,
-      "MaxTokens": 50
-    },
-    "OpenAI": {
-      "ApiKey": "your-key",
-      "Model": "gpt-4o-mini",
-      "Temperature": 0.7
-    }
-  }
-}
-```
+These values are currently defined in `OllamaAiService`; provider selection through configuration is not implemented yet.
 
 ---
 
 ## 🔐 Security Features
 
+### JWT Claim Resolution
+
+QuickChat's authentication system is designed to handle **multiple JWT claim formats** for maximum compatibility:
+
 ```mermaid
+%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
 graph TD
-    subgraph Transport["Transport Security"]
-        T1["✅ HTTPS + HSTS"]
-        T2["✅ TLS 1.2+"]
-        T3["✅ Secure Cookies"]
+    subgraph Claims["SUPPORTED CLAIM INPUTS"]
+        C1["<b>Numeric ID claims</b><br/>NameIdentifier · nameid · userId"]
+        C2["<b>Username claims</b><br/>sub · name · unique_name"]
     end
 
-    subgraph Auth["Authentication"]
-        A1["✅ JWT Bearer Tokens"]
-        A2["✅ ASP.NET Core Identity"]
-        A3["✅ Password Hashing"]
-        A4["✅ Account Lockout"]
+    subgraph Resolution["RESOLUTION"]
+        R1["Parse numeric database ID"]
+        R2["Query AspNetUsers<br/>by username"]
     end
 
-    subgraph AuthZ["Authorization"]
-        Z1["✅ Role-Based Access"]
-        Z2["✅ Policy-Based Auth"]
-        Z3["✅ Claims-Based Permissions"]
+    C1 --> R1
+    C2 --> R2
+    R1 --> Success["✅ User Authenticated"]
+    R2 --> Success
+
+    style Success fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
+    style Claims fill:#19324d,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
+    style Resolution fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
+```
+
+### Security Layers
+
+```mermaid
+%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
+graph TD
+    subgraph Transport["🔒 Transport Security"]
+        T1["HTTPS redirection"]
+        T2["SignalR access token handling"]
     end
 
-    subgraph Request["Request Security"]
-        R1["✅ Rate Limiting"]
-        R2["✅ Security Headers"]
-        R3["✅ Input Validation"]
-        R4["✅ CORS Configuration"]
+    subgraph Auth["🔑 Authentication"]
+        A1["JWT bearer validation"]
+        A2["Multiple user-claim formats"]
+        A3["ASP.NET Core Identity"]
+        A4["Identity password hashing"]
     end
 
-    subgraph Monitor["Monitoring"]
-        M1["✅ Serilog Logging"]
-        M2["✅ Global Exception Handler"]
-        M3["✅ Health Checks"]
+    subgraph AuthZ["🔐 Authorization"]
+        Z1["Authorize protected controllers"]
+        Z2["Authorize protected ChatHub"]
+    end
+
+    subgraph Request["🛡️ Request Security"]
+        R1["Controller input checks"]
+        R2["CORS: AllowAll policy"]
+    end
+
+    subgraph Monitor["📊 Monitoring"]
+        M1["ILogger diagnostics"]
+        M2["Basic health endpoint"]
+        M3["Database health endpoint"]
     end
 
     Transport --> Auth --> AuthZ --> Request --> Monitor
 
-    classDef transport fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000
-    classDef auth fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
-    classDef authz fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000
-    classDef request fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000
-    classDef monitor fill:#fce4ec,stroke:#c62828,stroke-width:2px,color:#000
-    
-    class T1,T2,T3 transport
+    classDef transport fill:#19324d,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
+    classDef auth fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
+    classDef authz fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
+    classDef request fill:#4a2b12,stroke:#fb923c,stroke-width:2px,color:#f8fafc
+    classDef monitor fill:#4a1d2b,stroke:#fb7185,stroke-width:2px,color:#f8fafc
+
+    class T1,T2 transport
     class A1,A2,A3,A4 auth
-    class Z1,Z2,Z3 authz
-    class R1,R2,R3,R4 request
+    class Z1,Z2 authz
+    class R1,R2 request
     class M1,M2,M3 monitor
 ```
 
@@ -831,13 +770,12 @@ graph TD
 | .NET SDK | 10.0 | Build and run | [Download](https://dotnet.microsoft.com/download) |
 | SQL Server | 2022+ | Database | [Download](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) |
 | Ollama | Latest | AI model | [Download](https://ollama.com) |
-| Docker | Latest | Containerization | [Download](https://docker.com) |
 | Git | Latest | Version control | [Download](https://git-scm.com) |
 
 ### Optional Tools
 
 | Tool | Purpose | Install Link |
-|:---|:---|:---|:---|
+|:---|:---|:---|
 | Postman | API testing | [Download](https://postman.com) |
 | VS Code | Code editor | [Download](https://code.visualstudio.com) |
 | Visual Studio 2026 | Full IDE | [Download](https://visualstudio.microsoft.com) |
@@ -847,31 +785,16 @@ graph TD
 ## 🚀 Implementation Guide
 
 ### Step 1: Clone Repository
+
 ```bash
-git clone https://github.com/yourusername/quickchat.git
-cd quickchat
+git clone https://github.com/kupiMZS/QuickChat.git
+cd QuickChat
 ```
 
-### Step 2: Install Required Packages
+### Step 2: Restore Packages
 
 ```bash
-# API Project
-cd QuickChat.Api
-dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
-dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore
-dotnet add package Microsoft.EntityFrameworkCore.SqlServer
-dotnet add package Microsoft.EntityFrameworkCore.Tools
-dotnet add package Scalar.AspNetCore
-dotnet add package Serilog.AspNetCore
-dotnet add package OpenAI
-
-# Infrastructure Project
-cd QuickChat.Infrastructure
-dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore
-dotnet add package Microsoft.EntityFrameworkCore.SqlServer
-dotnet add package Microsoft.EntityFrameworkCore.Tools
-dotnet add package Microsoft.Extensions.Http
-dotnet add package Microsoft.Extensions.Identity.Stores
+dotnet restore
 ```
 
 ### Step 3: Configure Database
@@ -891,18 +814,17 @@ dotnet add package Microsoft.Extensions.Identity.Stores
 ```
 
 ### Step 4: Apply Migrations
+
 ```bash
 # Install EF Core tools
 dotnet tool install --global dotnet-ef
 
-# Create migration
-dotnet ef migrations add InitialCreate --project QuickChat.Infrastructure --startup-project QuickChat.Api
-
-# Apply migration
+# Apply the existing migration
 dotnet ef database update --project QuickChat.Infrastructure --startup-project QuickChat.Api
 ```
 
 ### Step 5: Set Up AI
+
 ```bash
 # Install Ollama
 curl -fsSL https://ollama.com/install.sh | sh
@@ -918,7 +840,9 @@ ollama serve
 
 ## 🏃 Running the Project
 
-### Development Mode```bash
+### Development Mode
+
+```bash
 # Navigate to API project
 cd QuickChat.Api
 
@@ -926,7 +850,7 @@ cd QuickChat.Api
 dotnet run
 
 # Access API documentation
-# Open http://localhost:5009/scalar/v1
+# Open http://localhost:5009/scalar
 ```
 
 ### Production Mode
@@ -939,20 +863,7 @@ dotnet build -c Release
 dotnet run --launch-profile https
 
 # Access API documentation
-# Open https://localhost:7092/scalar/v1
-```
-
-### Docker Compose
-
-```bash
-# Start all services
-docker-compose up -d
-
-# Access API
-# Open http://localhost:5009/scalar/v1
-
-# Stop all services
-docker-compose down
+# Open https://localhost:7092/scalar
 ```
 
 ---
@@ -960,71 +871,51 @@ docker-compose down
 ## 🧪 Testing
 
 ### Run All Tests
+
 ```bash
 dotnet test
 ```
 
-### Test Coverage
+### Tests Defined in Source
 
 | Test Category | Number of Tests | Status |
-|:---|:---|:---|
-| Unit Tests | 16 | ✅ Passing |
-| Integration Tests | 14 | ✅ Passing |
-| Total | 30 | ✅ Passing |
-
-### Sample Test Output
-```
-Test summary: total: 30, failed: 0, succeeded: 30, skipped: 0
-```
+|:---|---:|:---|
+| Unit Tests | 16 | Run with `dotnet test` |
+| Integration Tests | 22 | Require the integration-test environment |
+| Total | 38 | Counted from active `[Fact]` attributes |
 
 ---
 
-## 🐳 Deployment
+## 🐳 Deployment Status
 
-### Dockerfile
+Deployment artifacts are not yet included. Add and test a `Dockerfile`, environment-specific secret management, restricted CORS, and a deployment workflow before documenting production commands.
 
-```dockerfile
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-WORKDIR /app
-EXPOSE 80
-EXPOSE 443
+---
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-WORKDIR /src
-COPY ["QuickChat.Api/QuickChat.Api.csproj", "QuickChat.Api/"]
-COPY ["QuickChat.Core/QuickChat.Core.csproj", "QuickChat.Core/"]
-COPY ["QuickChat.Infrastructure/QuickChat.Infrastructure.csproj", "QuickChat.Infrastructure/"]
-RUN dotnet restore "QuickChat.Api/QuickChat.Api.csproj"
-COPY . .
-WORKDIR "/src/QuickChat.Api"
-RUN dotnet build "QuickChat.Api.csproj" -c Release -o /app/build
+## 🐛 Troubleshooting
 
-FROM build AS publish
-RUN dotnet publish "QuickChat.Api.csproj" -c Release -o /app/publish
+### Common Issues and Solutions
 
-FROM base AS final
-WORKDIR /app
-COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "QuickChat.Api.dll"]
-```
+| Issue | Cause | Solution |
+|:---|:---|:---|
+| **Messages not appearing** | JWT claim mismatch | Ensure token contains `NameIdentifier` or `Sub` claim |
+| **SignalR connection fails** | CORS or network issue | Check CORS configuration and network connectivity |
+| **"Room not found" error** | Database has no rooms | Room 1 is auto-created on first join |
+| **401 Unauthorized** | Invalid or expired token | Get a fresh token via login endpoint |
+| **Messages only appear for sender** | Using `Clients.Group` instead of `Clients.OthersInGroup` | Fixed in latest version |
+| **JoinRoom hangs** | User not authenticated | Check JWT token validity |
+| **Debug panel not showing** | Browser cache | Hard refresh (`Ctrl+F5`) |
+| **Room creation returns 401** | Token expired or invalid | Get a fresh token |
 
-### Deploy to Azure
+### SignalR Debugging
 
 ```bash
-# Login to Azure
-az login
-
-# Create Resource Group
-az group create --name QuickChatRG --location eastus
-
-# Create App Service
-az appservice plan create --name QuickChatPlan --resource-group QuickChatRG --sku S1
-
-# Create Web App
-az webapp create --name quickchat-api --resource-group QuickChatRG --plan QuickChatPlan --runtime "DOTNET:10.0"
-
-# Deploy
-az webapp deploy --name quickchat-api --resource-group QuickChatRG --src-path ./publish
+# Enable SignalR server-side logging
+"Logging": {
+  "LogLevel": {
+    "Microsoft.AspNetCore.SignalR": "Debug"
+  }
+}
 ```
 
 ---
@@ -1034,7 +925,7 @@ az webapp deploy --name quickchat-api --resource-group QuickChatRG --src-path ./
 ### Development Process
 
 1. **Fork** the repository
-2. **Clone** your fork: `git clone https://github.com/yourusername/quickchat.git`
+2. **Clone** your fork (replace the owner): `git clone https://github.com/YOUR_USERNAME/QuickChat.git`
 3. **Create a branch**: `git checkout -b feature/your-feature`
 4. **Make changes** with tests
 5. **Commit**: `git commit -m 'Add: your feature'`
@@ -1044,8 +935,8 @@ az webapp deploy --name quickchat-api --resource-group QuickChatRG --src-path ./
 ### Coding Standards
 
 | Aspect | Standard |
-|:---|:---|:---|
-| Language | C# 12.0 |
+|:---|:---|
+| Language | C# with the .NET 10 SDK defaults |
 | Formatting | Follow .NET default |
 | Comments | XML documentation for public APIs |
 | Tests | xUnit + FluentAssertions |
@@ -1056,18 +947,12 @@ az webapp deploy --name quickchat-api --resource-group QuickChatRG --src-path ./
 ## 📚 Resources & Further Reading
 
 ### Official Documentation
+
 - [.NET 10 Documentation](https://learn.microsoft.com/en-us/dotnet/)
 - [SignalR Documentation](https://learn.microsoft.com/en-us/aspnet/core/signalr/)
 - [EF Core Documentation](https://learn.microsoft.com/en-us/ef/core/)
 - [Scalar Documentation](https://scalar.com/docs)
 - [Ollama Documentation](https://ollama.com/docs)
-
-### Related Projects
-- [QuickChat Frontend](https://github.com/yourusername/quickchat-frontend) - React UI
-- [QuickChat Mobile](https://github.com/yourusername/quickchat-mobile) - Flutter app
-- [QuickChat Admin](https://github.com/yourusername/quickchat-admin) - Admin panel
-
----
 
 ## ❓ FAQ
 
@@ -1078,7 +963,7 @@ az webapp deploy --name quickchat-api --resource-group QuickChatRG --src-path ./
 
 <details>
 <summary>Can I use this in production?</summary>
-Yes! This is designed with security, performance, and scalability in mind.
+Treat the current repository as a development project. Before production, restrict CORS, move secrets out of appsettings, add rate limiting and security headers, and validate deployment and load-test results.
 </details>
 
 <details>
@@ -1093,25 +978,43 @@ Yes! Implement the `IAiService` interface for any AI provider.
 
 <details>
 <summary>Is this project free to use?</summary>
-Yes! QuickChat is open-source under the MIT license.
+The source is visible in the repository, but no license file is currently committed. Do not assume redistribution rights until the project owner adds a license.
+</details>
+
+<details>
+<summary>Why aren't my messages appearing?</summary>
+Check that your JWT token contains the correct claims. Use the updated `GetUserIdAsync()` method that supports multiple claim formats.
+</details>
+
+<details>
+<summary>What's the difference between Clients.Group and Clients.OthersInGroup?</summary>
+`Clients.Group` broadcasts to everyone including the sender. `Clients.OthersInGroup` excludes the sender, which is more efficient for real-time chat.
+</details>
+
+<details>
+<summary>How do I create a room?</summary>
+Send a `POST` request to `/api/Rooms` with `{ "name": "Room Name", "description": "Optional", "isPrivate": false }` and your JWT token.
+</details>
+
+<details>
+<summary>How do I get message history?</summary>
+Send a `GET` request to `/api/Messages/room/{roomId}?page=1&pageSize=10` with your JWT token.
 </details>
 
 ---
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+The README previously claimed an MIT license, but no `LICENSE` file is currently committed. Add an explicit license before redistribution.
 
 ---
 
 ## 📞 Support & Resources
 
 | Resource | Link |
-|:---|:---|:---|
-| **Documentation** | [QuickChat Wiki](https://github.com/yourusername/quickchat/wiki) |
-| **Issues** | [GitHub Issues](https://github.com/yourusername/quickchat/issues) |
-| **Discussions** | [GitHub Discussions](https://github.com/yourusername/quickchat/discussions) |
-| **Email** | your.email@example.com |
+|:---|:---|
+| **Repository** | [kupiMZS/QuickChat](https://github.com/kupiMZS/QuickChat) |
+| **Issues** | [GitHub Issues](https://github.com/kupiMZS/QuickChat/issues) |
 
 ---
 
@@ -1121,9 +1024,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 If you found this project helpful, please give it a ⭐ on GitHub!
 
-### Built with ❤️ by [Your Name]
-
-[![GitHub followers](https://img.shields.io/github/followers/yourusername?label=Follow&style=social)](https://github.com/yourusername)
-[![Twitter Follow](https://img.shields.io/twitter/follow/yourhandle?label=Follow&style=social)](https://twitter.com/yourhandle)
+### Built with ASP.NET Core, SignalR, SQL Server, and Ollama
 
 </div>
