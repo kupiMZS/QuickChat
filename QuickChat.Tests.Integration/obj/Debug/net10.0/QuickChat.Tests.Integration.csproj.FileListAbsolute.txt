@@ -102,7 +102,6 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.AspNetCore.WebSockets.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.AspNetCore.WebUtilities.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.CSharp.dll
-/home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Caching.Abstractions.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Caching.Memory.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Configuration.Abstractions.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Configuration.Binder.dll
@@ -115,7 +114,6 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Configuration.KeyPerFile.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Configuration.UserSecrets.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Configuration.Xml.dll
-/home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.DependencyInjection.Abstractions.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.DependencyInjection.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Diagnostics.Abstractions.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Diagnostics.dll
@@ -134,7 +132,6 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Identity.Stores.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Localization.Abstractions.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Localization.dll
-/home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Logging.Abstractions.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Logging.Configuration.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Logging.Console.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Logging.Debug.dll
@@ -145,8 +142,6 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.ObjectPool.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Options.ConfigurationExtensions.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Options.DataAnnotations.dll
-/home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Options.dll
-/home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Primitives.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.Validation.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.Extensions.WebEncoders.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/refs/Microsoft.JSInterop.dll
@@ -355,7 +350,13 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Microsoft.EntityFrameworkCore.Design.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Microsoft.EntityFrameworkCore.Relational.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Microsoft.EntityFrameworkCore.SqlServer.dll
+/home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Microsoft.Extensions.Caching.Abstractions.dll
+/home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Microsoft.Extensions.Caching.StackExchangeRedis.dll
+/home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Microsoft.Extensions.DependencyModel.dll
+/home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Microsoft.Extensions.Logging.Abstractions.dll
+/home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Microsoft.Extensions.Options.dll
+/home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Microsoft.Extensions.Primitives.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Microsoft.Identity.Client.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Microsoft.Identity.Client.Extensions.Msal.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Microsoft.IdentityModel.Abstractions.dll
@@ -377,6 +378,7 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Microsoft.VisualStudio.SolutionPersistence.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Mono.TextTemplating.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Newtonsoft.Json.dll
+/home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Pipelines.Sockets.Unofficial.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Scalar.AspNetCore.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Serilog.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Serilog.AspNetCore.dll
@@ -389,6 +391,7 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Serilog.Sinks.File.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/ICSharpCode.SharpZipLib.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/Renci.SshNet.dll
+/home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/StackExchange.Redis.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/System.ClientModel.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/System.CodeDom.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Tests.Integration/bin/Debug/net10.0/System.Composition.AttributedModel.dll

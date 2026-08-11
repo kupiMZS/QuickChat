@@ -28,6 +28,7 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Microsoft.EntityFrameworkCore.Design.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Microsoft.EntityFrameworkCore.Relational.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Microsoft.EntityFrameworkCore.SqlServer.dll
+/home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Microsoft.Extensions.Caching.StackExchangeRedis.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Microsoft.Extensions.DependencyModel.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Microsoft.Identity.Client.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Microsoft.Identity.Client.Extensions.Msal.dll
@@ -42,6 +43,7 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Microsoft.VisualStudio.SolutionPersistence.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Mono.TextTemplating.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Newtonsoft.Json.dll
+/home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Pipelines.Sockets.Unofficial.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Scalar.AspNetCore.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Serilog.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Serilog.AspNetCore.dll
@@ -52,6 +54,7 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Serilog.Sinks.Console.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Serilog.Sinks.Debug.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/Serilog.Sinks.File.dll
+/home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/StackExchange.Redis.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/System.ClientModel.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/System.CodeDom.dll
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/bin/Debug/net10.0/System.Composition.AttributedModel.dll
@@ -163,6 +166,9 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/rjsmrazor.dswa.cache.json
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/rjsmcshtml.dswa.cache.json
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/scopedcss/bundle/QuickChat.Api.styles.css
+/home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/compressed/0zbps1fkon-{0}-vaqcw3iifl-vaqcw3iifl.gz
+/home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/compressed/x24wim5mx9-{0}-kjrze5as75-kjrze5as75.gz
+/home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/compressed/9vgk96u5bs-{0}-8qbd1vuo9s-8qbd1vuo9s.gz
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/staticwebassets.build.json
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/staticwebassets.build.json.cache
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/staticwebassets.development.json
@@ -174,4 +180,3 @@
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/QuickChat.Api.pdb
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/QuickChat.Api.genruntimeconfig.cache
 /home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/ref/QuickChat.Api.dll
-/home/kabbo/Desktop/QuickChat/QuickChat.Api/obj/Debug/net10.0/compressed/x24wim5mx9-{0}-n7ke6asj8t-n7ke6asj8t.gz

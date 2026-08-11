@@ -61,7 +61,7 @@ public class ChatHub : Hub
         await base.OnDisconnectedAsync(exception);
     }
 
-    public async Task<object> SendMessage(int roomId, string content)
+public async Task<object> SendMessage(int roomId, string content)
     {
         var userId = await GetUserIdAsync();
         _logger.LogInformation($"📩 SendMessage called: roomId={roomId}, content='{content}', userId={userId}");
@@ -128,8 +128,7 @@ public class ChatHub : Hub
         if (roomId < 1)
             throw new HubException("Room ID must be greater than zero.");
 
-        // A fresh database has no rooms. Create the default room on first use;
-        // otherwise return a useful error instead of failing on a foreign key.
+        // A fresh database has no rooms. Create the default room on first use
         var roomExists = await _dbContext.Rooms.AnyAsync(r => r.Id == roomId);
         if (!roomExists && roomId == 1 && !await _dbContext.Rooms.AnyAsync())
         {
@@ -166,6 +165,9 @@ public class ChatHub : Hub
         }
 
         await Clients.Caller.SendAsync("JoinedRoom", roomId);
+        
+        // ✅ NEW: Load message history when joining
+        await LoadMessageHistory(roomId, 50);
     }
 
     public async Task LeaveRoom(int roomId)
@@ -239,5 +241,32 @@ public class ChatHub : Hub
         }
 
         return null;
+    }
+
+    public async Task LoadMessageHistory(int roomId, int count = 50)
+    {
+        var userId = await GetUserIdAsync();
+        if (!userId.HasValue) return;
+
+        var messages = await _dbContext.Messages
+            .Where(m => m.RoomId == roomId && !m.IsDeleted)
+            .OrderByDescending(m => m.SentAt)
+            .Take(count)
+            .OrderBy(m => m.SentAt)
+            .Include(m => m.User)
+            .Select(m => new
+            {
+                m.Id,
+                m.Content,
+                m.SentAt,
+                m.UserId,
+                DisplayName = m.User.DisplayName,
+                m.RoomId
+            })
+            .ToListAsync();
+
+        _logger.LogInformation($"📚 Loading {messages.Count} messages for room {roomId}");
+
+        await Clients.Caller.SendAsync("ReceiveMessageHistory", messages);
     }
 }

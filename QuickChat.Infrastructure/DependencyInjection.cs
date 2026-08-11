@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;  // ← This has AddHttpClient
+using Microsoft.Extensions.DependencyInjection;
 using QuickChat.Core.Interfaces;
 using QuickChat.Infrastructure.Data;
 using QuickChat.Infrastructure.Services;
@@ -32,6 +32,13 @@ namespace QuickChat.Infrastructure
             // Register the AI service
             services.AddScoped<IAiService, OllamaAiService>();
 
+            return services;
+        }
+
+        // ===== NEW: Add Cache Services =====
+        public static IServiceCollection AddCacheServices(this IServiceCollection services)
+        {
+            services.AddScoped<ICacheService, RedisCacheService>();
             return services;
         }
     }

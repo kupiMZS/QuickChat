@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using QuickChat.Core.Interfaces;
 
 namespace QuickChat.Api.Controllers;
@@ -19,6 +20,7 @@ public class AiController : ControllerBase
     }
 
     [HttpPost("smartreply")]
+    [EnableRateLimiting("AiRateLimit")]
     public async Task<IActionResult> GetSmartReply([FromBody] SmartReplyRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Message))

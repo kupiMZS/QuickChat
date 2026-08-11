@@ -3,481 +3,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>QuickChat - Real-Time Chat</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; background: #f0f2f5; }
-        .container { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: 10px; margin-bottom: 15px; }
-        h2 { margin: 0; color: #1a1a2e; }
-        .status-bar { display: flex; gap: 20px; flex-wrap: wrap; padding: 10px; background: #f8f9fa; border-radius: 8px; margin-bottom: 15px; font-size: 14px; }
-        .status-bar span { display: flex; align-items: center; gap: 5px; }
-        .connected { color: #28a745; font-weight: bold; }
-        .disconnected { color: #dc3545; font-weight: bold; }
-        .room-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 15px; padding: 10px; background: #e9ecef; border-radius: 8px; }
-        .room-controls input { width: 60px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
-        .btn { padding: 6px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; transition: all 0.2s; }
-        .btn:hover { opacity: 0.8; transform: scale(1.02); }
-        .btn-success { background: #28a745; color: white; }
-        .btn-danger { background: #dc3545; color: white; }
-        .btn-primary { background: #007bff; color: white; }
-        .btn-warning { background: #ffc107; color: #212529; }
-        .btn-secondary { background: #6c757d; color: white; }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-        .chat-box { border: 1px solid #ddd; height: 350px; overflow-y: auto; padding: 10px; margin: 10px 0; background: #fafafa; border-radius: 8px; }
-        .msg { padding: 8px 12px; margin: 4px 0; border-radius: 8px; max-width: 80%; word-wrap: break-word; }
-        .msg.me { background: #dcf8c6; align-self: flex-end; margin-left: auto; text-align: right; }
-        .msg.other { background: white; border: 1px solid #e0e0e0; }
-        .msg.system { background: #fff3cd; text-align: center; font-style: italic; max-width: 100%; color: #856404; }
-        .msg.mention { background: #ffeb3b; font-weight: bold; border: 2px solid #f57f17; }
-        .input-area { display: flex; gap: 10px; margin-top: 10px; }
-        .input-area input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
-        .input-area input:disabled { background: #e9ecef; }
-        .input-area button { padding: 10px 24px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
-        .input-area button:disabled { background: #ccc; cursor: not-allowed; }
-        .debug-panel { margin-top: 12px; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; background: #0f172a; color: #e2e8f0; }
-        .debug-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #1e293b; font-size: 13px; font-weight: 600; }
-        .debug-header button { padding: 3px 10px; border: 1px solid #64748b; border-radius: 4px; color: #e2e8f0; background: transparent; cursor: pointer; }
-        .debug-state { padding: 8px 12px; border-bottom: 1px solid #334155; color: #93c5fd; font: 12px/1.4 monospace; overflow-wrap: anywhere; }
-        .debug { height: 130px; overflow-y: auto; padding: 8px 12px; white-space: pre-wrap; font: 12px/1.55 monospace; }
-        .debug-line.error { color: #fca5a5; }
-        .debug-line.success { color: #86efac; }
-        .badge-on { background: #28a745; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
-        .badge-off { background: #dc3545; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
-    </style>
+    <title>QuickChat</title>
+    <link rel="stylesheet" href="/css/chat.css">
 </head>
 <body>
     <div class="container">
+        <!-- Header -->
         <div class="header">
-            <h2>💬 QuickChat <small style="font-size:12px;color:#64748b;">client v2</small></h2>
-            <button class="btn btn-warning" onclick="switchUser()">🔄 Switch User</button>
+            <h2>💬 QuickChat <small>v3</small></h2>
+            <div class="header-actions">
+                <button class="btn btn-warning btn-sm" onclick="switchUser()">🔄 Switch</button>
+            </div>
         </div>
 
+        <!-- Status Bar -->
         <div class="status-bar">
-            <span id="connectionStatus">🔴 <span class="disconnected">Disconnected</span></span>
+            <span id="connectionStatus">
+                <span class="status-dot offline"></span>
+                <span class="disconnected">Disconnected</span>
+            </span>
             <span>User: <strong id="userDisplay">—</strong></span>
             <span>Room: <strong id="roomDisplay">None</strong></span>
-            <span>ID: <strong id="connIdDisplay">—</strong></span>
         </div>
 
+        <!-- Room Controls -->
         <div class="room-controls">
-            <label>Room: <input type="number" id="roomInput" value="1" min="1"></label>
-            <button class="btn btn-success" id="joinBtn">✅ Join</button>
-            <button class="btn btn-danger" id="leaveBtn">❌ Leave</button>
-            <button class="btn btn-secondary" onclick="clearChat()">🗑️ Clear</button>
-            <span id="roomStatus" style="margin-left:10px;font-style:italic;color:#666;">Not in any room</span>
+            <label>Room</label>
+            <input type="number" id="roomInput" value="1" min="1">
+            <button class="btn btn-success btn-sm" id="joinBtn">Join</button>
+            <button class="btn btn-danger btn-sm" id="leaveBtn">Leave</button>
+            <span class="room-status" id="roomStatus">Not in any room</span>
         </div>
 
-        <div class="chat-box" id="chatBox">
-            <div class="msg system">🔌 Waiting to connect...</div>
-        </div>
+        <!-- Chat Box -->
+        <div class="chat-box" id="chatBox"></div>
 
+        <!-- Input Area -->
         <div class="input-area">
             <input type="text" id="msgInput" placeholder="Type a message..." disabled />
             <button id="sendBtn" disabled>Send</button>
         </div>
 
-        <details class="debug-panel" open>
+        <!-- Debug Panel -->
+        <details class="debug-panel">
             <summary class="debug-header">
-                <span>Debug events</span>
+                <span>🔍 Debug</span>
                 <button type="button" id="clearDebugBtn">Clear</button>
             </summary>
             <div class="debug-state" id="debugState">Initializing...</div>
-            <div class="debug" id="debugInfo" aria-live="polite"></div>
+            <div class="debug" id="debugInfo"></div>
         </details>
     </div>
 
+    <!-- Scripts -->
     <script src="https://unpkg.com/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
-    <script>
-        // ===== CONFIG =====
-        // Use the same host/protocol that served this page. This avoids an HTTP to
-        // HTTPS redirect during SignalR negotiation. Keep localhost as a fallback
-        // for people who open index.html directly from disk.
-        const API_URL = window.location.protocol === 'file:'
-            ? 'http://localhost:5009'
-            : window.location.origin;
-        const CLIENT_VERSION = '2';
-
-        // ===== DOM REFS =====
-        const chatBox = document.getElementById('chatBox');
-        const msgInput = document.getElementById('msgInput');
-        const sendBtn = document.getElementById('sendBtn');
-        const joinBtn = document.getElementById('joinBtn');
-        const leaveBtn = document.getElementById('leaveBtn');
-        const roomInput = document.getElementById('roomInput');
-        const userDisplay = document.getElementById('userDisplay');
-        const roomDisplay = document.getElementById('roomDisplay');
-        const connectionStatus = document.getElementById('connectionStatus');
-        const roomStatus = document.getElementById('roomStatus');
-        const connIdDisplay = document.getElementById('connIdDisplay');
-        const debugInfo = document.getElementById('debugInfo');
-        const debugState = document.getElementById('debugState');
-        const clearDebugBtn = document.getElementById('clearDebugBtn');
-
-        // ===== STATE =====
-        let currentRoom = null;
-        let isConnected = false;
-        let connection = null;
-        // Credentials must be tab-scoped. localStorage made Alice and Bob overwrite
-        // each other's identity when testing in two windows on the same origin.
-        let token = sessionStorage.getItem('quickchat_token');
-        let displayName = sessionStorage.getItem('quickchat_name') || 'User';
-        let messageCount = 0;
-        let pendingJoinMessage = null;
-        let connectionMessage = null;
-
-        // ===== DEBUG =====
-        function debugLog(msg, level = 'info') {
-            const line = document.createElement('div');
-            line.className = `debug-line ${level}`;
-            line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
-            debugInfo.appendChild(line);
-            debugInfo.scrollTop = debugInfo.scrollHeight;
-            console.log(`[Debug] ${msg}`);
-        }
-
-        function updateDebugState() {
-            const state = connection?.state || 'Not created';
-            const id = connection?.connectionId || 'none';
-            debugState.textContent = `SignalR: ${state} | Connected: ${isConnected} | Room: ${currentRoom ?? 'none'} | Connection: ${id}`;
-        }
-
-        // ===== ADD MESSAGE =====
-        function addMessage(text, type = 'system') {
-            const div = document.createElement('div');
-            div.className = `msg ${type}`;
-            div.textContent = text;
-            chatBox.appendChild(div);
-            chatBox.scrollTop = chatBox.scrollHeight;
-            return div;
-        }
-
-        function finishPendingJoin(text, success) {
-            if (pendingJoinMessage) {
-                pendingJoinMessage.textContent = text;
-                pendingJoinMessage = null;
-            } else {
-                addMessage(text, 'system');
-            }
-            debugLog(text, success ? 'success' : 'error');
-        }
-
-        // ===== CLEAR CHAT =====
-        function clearChat() {
-            chatBox.innerHTML = '';
-            addMessage('🗑️ Chat cleared', 'system');
-        }
-
-        // ===== UPDATE UI =====
-        function updateUI() {
-            if (isConnected) {
-                connectionStatus.innerHTML = '🟢 <span class="connected">Connected</span>';
-            } else {
-                connectionStatus.innerHTML = '🔴 <span class="disconnected">Disconnected</span>';
-            }
-
-            if (currentRoom) {
-                roomDisplay.textContent = currentRoom;
-                roomStatus.textContent = `✅ In room ${currentRoom}`;
-                roomStatus.style.color = 'green';
-                msgInput.disabled = false;
-                sendBtn.disabled = false;
-            } else {
-                roomDisplay.textContent = 'None';
-                roomStatus.textContent = '❌ Not in any room';
-                roomStatus.style.color = 'red';
-                msgInput.disabled = true;
-                sendBtn.disabled = true;
-            }
-
-            if (connection) {
-                connIdDisplay.textContent = connection.connectionId ? connection.connectionId.substring(0, 12) + '...' : '—';
-            }
-            updateDebugState();
-        }
-
-        // ===== GET TOKEN =====
-        function getTokenFromUser() {
-            if (!token) {
-                token = prompt('🔑 Enter your JWT token:');
-                if (token) {
-                    sessionStorage.setItem('quickchat_token', token);
-                    displayName = prompt('👤 Enter your display name:', 'User') || 'User';
-                    sessionStorage.setItem('quickchat_name', displayName);
-                }
-            }
-            userDisplay.textContent = displayName;
-            return !!token;
-        }
-
-        // ===== SWITCH USER =====
-        window.switchUser = function() {
-            if (connection) {
-                connection.stop();
-            }
-            sessionStorage.removeItem('quickchat_token');
-            sessionStorage.removeItem('quickchat_name');
-            token = null;
-            displayName = 'User';
-            chatBox.innerHTML = '';
-            addMessage('🔄 Switching user...', 'system');
-            currentRoom = null;
-            isConnected = false;
-            connection = null;
-            updateUI();
-            setTimeout(() => {
-                token = null;
-                if (getTokenFromUser()) {
-                    startConnection();
-                }
-            }, 500);
-        };
-
-        // ===== CREATE CONNECTION =====
-        function createConnection() {
-            debugLog('Creating connection...');
-            
-            connection = new signalR.HubConnectionBuilder()
-                .withUrl(`${API_URL}/chathub`, {
-                    accessTokenFactory: () => token
-                })
-                .configureLogging(signalR.LogLevel.Warning)
-                .withAutomaticReconnect([0, 1000, 2000, 5000, 10000])
-                .build();
-
-            // ===== PERMANENT FIX: Store connection globally =====
-            window.qc = {
-                connection: connection,
-                currentRoom: () => currentRoom,
-                displayName: displayName,
-                sendMessage: async function(roomId, text) {
-                    if (!connection) {
-                        console.error('❌ No connection');
-                        return { error: 'No connection' };
-                    }
-                    try {
-                        await connection.invoke('SendMessage', roomId, text);
-                        console.log('✅ Message sent:', text);
-                        return { success: true };
-                    } catch (err) {
-                        console.error('❌ Send failed:', err);
-                        return { error: err.message };
-                    }
-                },
-                joinRoom: async function(roomId) {
-                    if (!connection) {
-                        console.error('❌ No connection');
-                        return { error: 'No connection' };
-                    }
-                    try {
-                        await connection.invoke('JoinRoom', roomId);
-                        console.log('✅ Joined room:', roomId);
-                        return { success: true };
-                    } catch (err) {
-                        console.error('❌ Join failed:', err);
-                        return { error: err.message };
-                    }
-                }
-            };
-            console.log('✅ Global helper window.qc available');
-            debugLog('Global helper window.qc available');
-
-            // ===== EVENTS - CRITICAL FOR RECEIVING MESSAGES =====
-            connection.on('ReceiveMessage', (msg) => {
-                messageCount++;
-                console.log(`📩 Received (${messageCount}):`, msg);
-                const isMe = msg.userId === parseInt(sessionStorage.getItem('quickchat_userid'));
-                const type = isMe ? 'me' : 'other';
-                addMessage(`${msg.displayName || 'Unknown'}: ${msg.content}`, type);
-                debugLog(`Received: ${msg.displayName} -> ${msg.content}`);
-            });
-
-            connection.on('UserOnline', (userId, name) => {
-                addMessage(`👤 ${name} joined the chat`, 'system');
-                debugLog(`${name} joined`);
-            });
-
-            connection.on('UserOffline', (userId) => {
-                addMessage(`👤 A user left the chat`, 'system');
-                debugLog(`User ${userId} left`);
-            });
-
-            connection.on('JoinedRoom', (roomId) => {
-                currentRoom = roomId;
-                finishPendingJoin(`Joined room ${roomId}`, true);
-                updateUI();
-            });
-
-            connection.on('LeftRoom', (roomId) => {
-                debugLog(`❌ Left room ${roomId} (server event)`);
-                currentRoom = null;
-                addMessage(`❌ Left room ${roomId}`, 'system');
-                updateUI();
-            });
-
-            connection.on('Mentioned', (data) => {
-                addMessage(`🔔 MENTION from ${data.sender}: "${data.content}"`, 'mention');
-                debugLog(`Mention from ${data.sender}`);
-            });
-
-            // ===== CONNECTION STATUS =====
-            connection.onreconnecting(() => {
-                connectionStatus.innerHTML = '🟡 <span style="color:orange;font-weight:bold;">Reconnecting...</span>';
-                debugLog('Reconnecting...');
-            });
-
-            connection.onreconnected(async () => {
-                isConnected = true;
-                updateUI();
-                addMessage('🔄 Reconnected to server', 'system');
-                debugLog('Reconnected');
-                if (currentRoom) {
-                    try {
-                        await connection.invoke('JoinRoom', currentRoom);
-                        debugLog(`Rejoined room ${currentRoom}`, 'success');
-                    } catch (err) {
-                        finishPendingJoin(`Could not rejoin room: ${err.message}`, false);
-                    }
-                }
-            });
-
-            connection.onclose(() => {
-                isConnected = false;
-                currentRoom = null;
-                updateUI();
-                addMessage('🔌 Disconnected from server', 'system');
-                debugLog('Disconnected');
-            });
-
-            debugLog('Connection created');
-            return connection;
-        }
-
-        // ===== JOIN ROOM =====
-        window.joinRoom = async function() {
-            const roomId = parseInt(roomInput.value);
-            if (isNaN(roomId) || roomId < 1) {
-                addMessage('⚠️ Enter a valid room ID', 'system');
-                return;
-            }
-            if (!isConnected) {
-                addMessage('⚠️ Not connected to server', 'system');
-                return;
-            }
-            if (pendingJoinMessage) {
-                pendingJoinMessage.remove();
-            }
-            pendingJoinMessage = addMessage(`Joining room ${roomId}...`, 'system');
-            debugLog(`Joining room ${roomId}`);
-            try {
-                await connection.invoke('JoinRoom', roomId);
-                // The server also sends JoinedRoom. Updating here makes the UI
-                // robust if that notification is delayed.
-                currentRoom = roomId;
-                updateUI();
-                debugLog(`JoinRoom invoked for ${roomId}`);
-            } catch (err) {
-                finishPendingJoin(`Join failed: ${err.message}`, false);
-            }
-        };
-
-        // ===== LEAVE ROOM =====
-        window.leaveRoom = async function() {
-            if (!currentRoom) {
-                addMessage('⚠️ Not in any room', 'system');
-                return;
-            }
-            try {
-                await connection.invoke('LeaveRoom', currentRoom);
-                debugLog(`LeaveRoom invoked for ${currentRoom}`);
-            } catch (err) {
-                currentRoom = null;
-                updateUI();
-                addMessage(`⚠️ Left room (forced)`, 'system');
-                debugLog(`Leave forced: ${err.message}`);
-            }
-        };
-
-        // ===== SEND MESSAGE =====
-        window.sendMessage = async function() {
-            const text = msgInput.value.trim();
-            if (!text) return;
-            if (!currentRoom) {
-                addMessage('⚠️ Join a room first!', 'system');
-                return;
-            }
-            if (!isConnected) {
-                addMessage('⚠️ Not connected!', 'system');
-                return;
-            }
-            try {
-                sendBtn.disabled = true;
-                const sentMessage = await connection.invoke('SendMessage', currentRoom, text);
-                msgInput.value = '';
-                addMessage(`You: ${sentMessage.content}`, 'me');
-                debugLog(`Message ${sentMessage.id} saved and sent`, 'success');
-            } catch (err) {
-                addMessage(`❌ Send failed: ${err.message}`, 'system');
-                debugLog(`Send failed: ${err.message}`, 'error');
-            } finally {
-                sendBtn.disabled = !isConnected || !currentRoom;
-                msgInput.focus();
-            }
-        };
-
-        // ===== KEYBOARD =====
-        msgInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                window.sendMessage();
-            }
-        });
-
-        // ===== BUTTONS =====
-        joinBtn.onclick = window.joinRoom;
-        leaveBtn.onclick = window.leaveRoom;
-        sendBtn.onclick = window.sendMessage;
-        clearDebugBtn.onclick = (event) => {
-            event.preventDefault();
-            debugInfo.innerHTML = '';
-            debugLog('Debug log cleared');
-        };
-
-        // ===== CONSOLE HELPERS =====
-        console.log('💡 QuickChat helpers:');
-        console.log('  - window.qc.connection → SignalR connection');
-        console.log('  - window.qc.sendMessage(roomId, "message") → Send a message');
-        console.log('  - window.qc.joinRoom(roomId) → Join a room');
-
-        // ===== START =====
-        function startConnection() {
-            if (!getTokenFromUser()) return;
-            
-            createConnection();
-            chatBox.innerHTML = '';
-            connectionMessage = addMessage('Connecting to the chat server...', 'system');
-            debugLog(`Client v${CLIENT_VERSION}; connecting to ${API_URL}...`);
-            
-            connection.start()
-                .then(() => {
-                    isConnected = true;
-                    updateUI();
-                    connectionMessage.textContent = 'Connected to the chat server.';
-                    connectionMessage = null;
-                    debugLog('Connected', 'success');
-                    
-                })
-                .catch(err => {
-                    connectionMessage.textContent = `Connection failed: ${err.message}`;
-                    connectionMessage = null;
-                    debugLog(`Connection failed: ${err.message}`, 'error');
-                    isConnected = false;
-                    updateUI();
-                });
-        }
-
-        // ===== INIT =====
-        startConnection();
-    </script>
+    <script src="/js/chat.js"></script>
 </body>
 </html>
