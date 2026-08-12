@@ -151,9 +151,14 @@ namespace QuickChat.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RoomId");
-
                     b.HasIndex("UserId");
+
+                    b.HasIndex("RoomId", "SentAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("IX_Messages_RoomId_SentAt");
+
+                    b.HasIndex("RoomId", "UserId", "SentAt")
+                        .HasDatabaseName("IX_Messages_RoomId_UserId_SentAt");
 
                     b.ToTable("Messages");
                 });

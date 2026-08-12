@@ -56,6 +56,18 @@ namespace QuickChat.Infrastructure.Data
                 .HasForeignKey(r => r.CreatedByUserId)
                 .OnDelete(DeleteBehavior.Restrict);
             
+            // ✅ Add indexes for performance
+            modelBuilder.Entity<Message>()
+                .HasIndex(m => new { m.RoomId, m.SentAt })
+                .HasDatabaseName("IX_Messages_RoomId_SentAt")
+                .IsDescending(false, true);  // SentAt DESC
+            
+            modelBuilder.Entity<Message>()
+                .HasIndex(m => new { m.RoomId, m.UserId, m.SentAt })
+                .HasDatabaseName("IX_Messages_RoomId_UserId_SentAt");
+            
+            // ❌ NO index on UserRooms (UserId, RoomId) - it's already the composite primary key!
+            
             // REMOVED SEED DATA - No more HasData!
         }
     }
