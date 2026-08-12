@@ -78,7 +78,7 @@ Register users through `POST /api/auth/register`, then obtain separate JWTs thro
 
 | Problem | QuickChat's Answer |
 |:---|:---|
-| Complex deployment | Small three-project solution with one API startup project |
+| Complex deployment | Three application projects, two test projects, and one API startup project |
 | Expensive | **Self-hosted and source-available**; add a license before redistribution |
 | No AI | **Built-in smart replies** with Ollama |
 | Monolithic | **Clean Architecture** - fully extendable |
@@ -94,7 +94,7 @@ Register users through `POST /api/auth/register`, then obtain separate JWTs thro
 | **Enterprises** | Internal communication with AI |
 | **Students** | Learn modern .NET architecture |
 | **AI Enthusiasts** | Experiment with LLM integration |
-| **Open Source Contributors** | Join a growing community project |
+| **Contributors** | Help improve the source-visible project |
 
 ---
 
@@ -113,7 +113,7 @@ Register users through `POST /api/auth/register`, then obtain separate JWTs thro
 | **@Mentions** | User notifications when mentioned | ✅ |
 | **Room Auto-Creation** | Default room created on first use | ✅ |
 | **Room Management** | Create, list, view, join, and leave rooms | ✅ |
-| **Redis Caching** | High-performance caching for improved scalability | ✅ |
+| **Redis Cache Infrastructure** | Redis client and cache service are present, but application features do not consume the cache yet | 🚧 |
 | **Rate Limiting** | Protection against API abuse and DDoS attacks | ✅ |
 | **Security Headers** | Protection against XSS, clickjacking, and MIME sniffing | ✅ |
 
@@ -174,14 +174,14 @@ graph TB
     subgraph Services["APPLICATION SERVICES"]
         F["<b>EF Core</b><br/>Identity and chat persistence"]
         G["<b>Ollama service</b><br/>Smart-reply generation"]
-        H["<b>Redis Cache</b><br/>High-performance caching"]
+        H["<b>Redis Cache</b><br/>registered infrastructure; not yet consumed"]
         I["<b>Rate Limiting</b><br/>API protection"]
     end
 
     subgraph Data["EXTERNAL DEPENDENCIES"]
         J[("<b>SQL Server</b><br/>Users · rooms · messages")]
         K["<b>Ollama</b><br/>llama3.2:3b"]
-        L["<b>Redis</b><br/>Distributed cache"]
+        L["<b>Redis</b><br/>configured cache backend"]
     end
 
     A -->|WebSocket| D
@@ -195,8 +195,7 @@ graph TB
     C --> I
     F --> J
     G --> K
-    F --> H
-    H --> L
+    H -.->|configured backend| L
 
     classDef client fill:#19324d,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
     classDef gateway fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
@@ -340,6 +339,8 @@ flowchart TD
     style E fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
 ```
 
+The workflow's restore, build, and test job reflects the repository. Its main-branch `docker-build` job currently cannot succeed because the repository does not contain a `Dockerfile`.
+
 
 ---
 
@@ -363,7 +364,7 @@ graph TD
     subgraph Database["DATA"]
         EF["<b>EF Core 10</b><br/>SQL Server provider"]
         SQL["<b>SQL Server</b><br/>persistent storage"]
-        Redis["<b>Redis</b><br/>distributed cache"]
+        Redis["<b>Redis</b><br/>configured; not used by application features yet"]
     end
 
     subgraph AI["AI"]
@@ -443,8 +444,8 @@ flowchart TD
 | **Connection pooling** | SQL Server provider defaults | Reuses database connections |
 | **JSON serialization** | ASP.NET Core defaults and `System.Text.Json` | Built-in JSON handling |
 | **Targeted broadcast** | `Clients.OthersInGroup` | Avoids echoing a group event to the sender |
-| **Redis Caching** | Distributed cache for frequently accessed data | 70% faster responses |
-| **Rate Limiting** | Prevents API abuse and DDoS attacks | 99.9% uptime protection |
+| **Redis caching infrastructure** | Distributed cache and an `ICacheService` implementation are present, but no application feature currently consumes them | No measured application impact yet |
+| **Rate limiting** | Fixed-window global and AI endpoint limits | Bounds request volume; no uptime claim is implied |
 
 ---
 
@@ -649,12 +650,12 @@ curl -X POST http://localhost:5009/api/Auth/register \
 
 # Login
 curl -X POST http://localhost:5009/api/Auth/login \
-  -H "Content-Type": "application/json" \
+  -H "Content-Type: application/json" \
   -d '{"username":"alice","password":"Password123!"}'
 
 # Create a Room
 curl -X POST http://localhost:5009/api/Rooms \
-  -H "Content-Type": "application/json" \
+  -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -d '{"name":"Gaming","description":"Video games discussion","isPrivate":false}'
 
@@ -668,7 +669,7 @@ curl -X GET "http://localhost:5009/api/Messages/room/1?page=1&pageSize=10" \
 
 # Get Smart Reply
 curl -X POST http://localhost:5009/api/Ai/smartreply \
-  -H "Content-Type": "application/json" \
+  -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -d '{"message":"Hello, how are you?"}'
 ```
@@ -879,10 +880,10 @@ dotnet run
 # Open http://localhost:5009/scalar
 ```
 
-### Production Mode
+### Local HTTPS Profile
 
 ```bash
-# Build the project
+# Build the project in Release configuration
 dotnet build -c Release
 
 # Run with HTTPS
@@ -914,7 +915,7 @@ dotnet test
 
 ## 🐳 Deployment Status
 
-Deployment artifacts are not yet included. Add and test a `Dockerfile`, environment-specific secret management, restricted CORS, and a deployment workflow before documenting production commands.
+Deployment artifacts are not yet included. In particular, there is no `Dockerfile`, although the main-branch GitHub Actions workflow currently attempts a Docker build. Add and test a `Dockerfile`, environment-specific secret management, restricted production origins, and a working deployment workflow before documenting production commands.
 
 ---
 
@@ -989,7 +990,7 @@ Deployment artifacts are not yet included. Add and test a `Dockerfile`, environm
 
 <details>
 <summary>Can I use this in production?</summary>
-Treat the current repository as a development project. Before production, restrict CORS, move secrets out of appsettings, add rate limiting and security headers, and validate deployment and load-test results.
+Treat the current repository as a development project. Rate limiting and security headers are implemented, and non-development environments select a restricted CORS policy, but the configured origins are placeholders. Before production, replace those origins, move credentials and the JWT secret out of `appsettings.json`, make rate-limit configuration authoritative, add deployment artifacts, and validate the application and load-test thresholds in the target environment.
 </details>
 
 <details>

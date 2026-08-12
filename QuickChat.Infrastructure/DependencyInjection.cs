@@ -23,22 +23,31 @@ namespace QuickChat.Infrastructure
 
         public static IServiceCollection AddAiServices(this IServiceCollection services)
         {
-            // Register HttpClient for Ollama
             services.AddHttpClient<IAiService, OllamaAiService>(client =>
             {
                 client.Timeout = TimeSpan.FromSeconds(30);
             });
 
-            // Register the AI service
             services.AddScoped<IAiService, OllamaAiService>();
 
             return services;
         }
 
-        // ===== NEW: Add Cache Services =====
         public static IServiceCollection AddCacheServices(this IServiceCollection services)
         {
             services.AddScoped<ICacheService, RedisCacheService>();
+            services.AddScoped<IMessageService, CachedMessageService>();
+            return services;
+        }
+
+        public static IServiceCollection AddRedisCache(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = configuration.GetConnectionString("RedisConnection");
+                options.InstanceName = "QuickChat_";
+            });
+
             return services;
         }
     }

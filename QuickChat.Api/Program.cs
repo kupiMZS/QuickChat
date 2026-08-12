@@ -33,6 +33,9 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.InstanceName = "QuickChat_";
 });
 
+// 5.5 Add Cache Services (ICacheService, IMessageService)
+builder.Services.AddCacheServices();
+
 // 6. Add memory cache as fallback
 builder.Services.AddMemoryCache();
 

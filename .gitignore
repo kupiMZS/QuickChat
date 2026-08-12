@@ -5,3 +5,5 @@ performance-tests/results/
 # Test artifacts
 TestResults/
 *.trx
+**/bin/
+**/obj/
