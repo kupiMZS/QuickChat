@@ -24,12 +24,13 @@ namespace QuickChat.Infrastructure
 
         public static IServiceCollection AddAiServices(this IServiceCollection services)
         {
-            services.AddHttpClient<IAiService, OllamaAiService>(client =>
+            services.AddHttpClient<IAiService, OllamaAiService>((serviceProvider, client) =>
             {
+                var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+                var baseUrl = configuration["AiSettings:BaseUrl"] ?? "http://localhost:11434";
+                client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
                 client.Timeout = TimeSpan.FromSeconds(30);
             });
-
-            services.AddScoped<IAiService, OllamaAiService>();
 
             return services;
         }

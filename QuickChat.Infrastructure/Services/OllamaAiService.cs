@@ -1,6 +1,6 @@
 using System.Text;
 using System.Text.Json;
-using Microsoft.Extensions.Logging;  // ← Add this for ILogger
+using Microsoft.Extensions.Logging;
 using QuickChat.Core.Interfaces;
 
 namespace QuickChat.Infrastructure.Services;
@@ -9,7 +9,6 @@ public class OllamaAiService : IAiService
 {
     private readonly HttpClient _httpClient;
     private readonly ILogger<OllamaAiService> _logger;
-    private const string OLLAMA_URL = "http://localhost:11434/api/generate";
 
     public OllamaAiService(HttpClient httpClient, ILogger<OllamaAiService> logger)
     {
@@ -32,7 +31,7 @@ public class OllamaAiService : IAiService
             var json = JsonSerializer.Serialize(request);
             var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-            var response = await _httpClient.PostAsync(OLLAMA_URL, content);
+            var response = await _httpClient.PostAsync("api/generate", content);
 
             if (!response.IsSuccessStatusCode)
             {

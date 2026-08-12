@@ -7,3 +7,4 @@ TestResults/
 *.trx
 **/bin/
 **/obj/
+.env
