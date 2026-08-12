@@ -10,7 +10,7 @@
 [![SignalR](https://img.shields.io/badge/SignalR-Real--time-blueviolet?style=for-the-badge&logo=signalr&logoColor=white)]()
 [![Redis](https://img.shields.io/badge/Redis-Caching-red?style=for-the-badge&logo=redis&logoColor=white)]()
 [![Rate Limiting](https://img.shields.io/badge/Rate%20Limiting-Enabled-brightgreen?style=for-the-badge)]()
-[![Security](https://img.shields.io/badge/Security-Headers-green?style=for-the-badge)]()
+[![Security](https://img.shields.io/badge/Security-JWT%20%2B%20Identity-green?style=for-the-badge)]()
 
 </div>
 
@@ -114,8 +114,9 @@ Register users through `POST /api/auth/register`, then obtain separate JWTs thro
 | **Room Auto-Creation** | Default room created on first use | ✅ |
 | **Room Management** | Create, list, view, join, and leave rooms | ✅ |
 | **Redis Cache Infrastructure** | Redis client and cache service are present, but application features do not consume the cache yet | 🚧 |
-| **Rate Limiting** | Protection against API abuse and DDoS attacks | ✅ |
-| **Security Headers** | Protection against XSS, clickjacking, and MIME sniffing | ✅ |
+| **SQL Performance Indexes** | A migration defines indexes for message-history and membership query patterns; benchmark validation is still pending | 🚧 |
+| **Rate Limiting** | Fixed-window request limits by client IP | ✅ |
+| **Security Headers** | Dedicated response-security headers are not wired into the middleware pipeline yet | 🚧 |
 
 ### AI-Powered Features
 
@@ -135,8 +136,8 @@ Register users through `POST /api/auth/register`, then obtain separate JWTs thro
 | **Multiple Claim Support** | Handles both NameIdentifier and Sub claims | ✅ |
 | **Password Hashing** | Secure password storage with ASP.NET Core Identity | ✅ |
 | **Protected endpoints** | `[Authorize]` on chat, room, message, and AI operations | ✅ |
-| **Rate Limiting** | Protection against API abuse and DDoS attacks | ✅ |
-| **Security Headers** | X-Content-Type-Options, X-Frame-Options, X-XSS-Protection | ✅ |
+| **Rate Limiting** | Global and AI endpoint fixed-window policies | ✅ |
+| **Security Headers** | Not currently implemented in the active middleware pipeline | 🚧 |
 | **Development CORS policy** | Permissive `AllowAll`; restrict before production | ⚠️ |
 
 ### Developer Experience
@@ -150,6 +151,7 @@ Register users through `POST /api/auth/register`, then obtain separate JWTs thro
 | **Health endpoints** | Basic status and database-connectivity checks | ✅ |
 | **Debug Panel** | Built-in client-side debugging | ✅ |
 | **Separated Frontend** | Clean HTML, CSS, JS separation | ✅ |
+| **Development Secrets** | Database credentials and the JWT signing key are excluded from committed settings and supported through .NET User Secrets | ✅ |
 
 ---
 
@@ -408,7 +410,7 @@ graph TD
 | Scalar.AspNetCore | `2.16.11` |
 | xUnit | `2.9.x` |
 | Testcontainers.MsSql | `4.13.0` |
-| Microsoft.Extensions.Caching.StackExchangeRedis | `10.0.10` |
+| Microsoft.Extensions.Caching.StackExchangeRedis | `10.0.11` |
 
 ---
 
@@ -445,7 +447,10 @@ flowchart TD
 | **JSON serialization** | ASP.NET Core defaults and `System.Text.Json` | Built-in JSON handling |
 | **Targeted broadcast** | `Clients.OthersInGroup` | Avoids echoing a group event to the sender |
 | **Redis caching infrastructure** | Distributed cache and an `ICacheService` implementation are present, but no application feature currently consumes them | No measured application impact yet |
+| **SQL index migration** | Defines `(RoomId, SentAt)`, `(UserId, RoomId)`, and `(RoomId, UserId, SentAt)` indexes | Requires migration review and before/after measurements |
 | **Rate limiting** | Fixed-window global and AI endpoint limits | Bounds request volume; no uptime claim is implied |
+
+No benchmark results are committed. The README therefore does not claim percentage improvements from Redis or the new indexes.
 
 ---
 
@@ -463,7 +468,7 @@ flowchart TD
 | **Module 6: Testing** | xUnit, Integration Tests, Mocking, Test Coverage | 4 hrs |
 | **Module 7: Automation** | GitHub Actions build and test workflow | 3 hrs |
 | **Module 8: Documentation** | OpenAPI, Scalar, README Writing | 3 hrs |
-| **Module 9: Production Readiness** | Caching, Rate Limiting, Security Headers | 3 hrs |
+| **Module 9: Production Readiness** | Rate limiting plus planned caching and security hardening | 3 hrs |
 
 The time required depends on your .NET, SQL Server, SignalR, and Ollama experience.
 
@@ -495,7 +500,7 @@ graph LR
 | **Database** | ORM, SQL, Performance Tuning, Caching |
 | **Testing** | Unit, Integration, Mocking |
 | **Automation** | GitHub Actions build and test workflow |
-| **Production Readiness** | Rate Limiting, Security Headers, Caching |
+| **Production Readiness** | Implemented rate limiting; caching, security headers, deployment, and observability remain in progress |
 
 ---
 
@@ -762,7 +767,7 @@ graph TD
 
     subgraph Request["🛡️ Request Security"]
         R1["Controller input checks"]
-        R2["CORS: AllowAll policy"]
+        R2["Environment-specific CORS policy"]
     end
 
     subgraph Monitor["📊 Monitoring"]
@@ -806,6 +811,7 @@ graph TD
 | Postman | API testing | [Download](https://postman.com) |
 | VS Code | Code editor | [Download](https://code.visualstudio.com) |
 | Visual Studio 2026 | Full IDE | [Download](https://visualstudio.microsoft.com) |
+| Redis | Current stable release | Cache backend for the in-progress caching integration | [Download](https://redis.io/downloads/) |
 
 ---
 
@@ -824,21 +830,21 @@ cd QuickChat
 dotnet restore
 ```
 
-### Step 3: Configure Database
+### Step 3: Configure Local Secrets
 
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=localhost;Database=QuickChatDb;User Id=sa;Password=YourPassword;Trusted_Connection=false;Encrypt=false;TrustServerCertificate=true;"
-  },
-  "JwtSettings": {
-    "SecretKey": "YourSuperSecretKeyThatIsAtLeast32CharactersLong123",
-    "Issuer": "QuickChat.Api",
-    "Audience": "QuickChat.Client",
-    "ExpiryMinutes": 60
-  }
-}
+The committed `appsettings.json` intentionally leaves the SQL Server connection strings and JWT signing key empty. Configure development values with .NET User Secrets:
+
+```bash
+dotnet user-secrets set --project QuickChat.Api \
+  "ConnectionStrings:DefaultConnection" \
+  "Server=localhost;Database=QuickChatDb;User Id=sa;Password=YourPassword;Trusted_Connection=false;Encrypt=false;TrustServerCertificate=true;"
+
+dotnet user-secrets set --project QuickChat.Api \
+  "JwtSettings:SecretKey" \
+  "ReplaceThisWithARandomSecretAtLeast32CharactersLong"
 ```
+
+Integration tests configure their own database connection through the test environment. Never commit real credentials or signing keys.
 
 ### Step 4: Apply Migrations
 
@@ -846,9 +852,13 @@ dotnet restore
 # Install EF Core tools
 dotnet tool install --global dotnet-ef
 
-# Apply the existing migration
+# Apply the migrations
 dotnet ef database update --project QuickChat.Infrastructure --startup-project QuickChat.Api
 ```
+
+The `AddPerformanceIndexes` migration defines three additional indexes, but it has not yet been accompanied by committed before/after query plans or benchmark results. Review redundant indexes before treating this work as complete.
+
+The application currently calls `Database.EnsureCreated()` at startup. For a migration-driven production workflow, replace that behavior with an explicit, tested migration strategy; `EnsureCreated()` is not a substitute for applying migrations.
 
 ### Step 5: Set Up AI
 
@@ -862,6 +872,10 @@ ollama pull llama3.2:3b
 # Start Ollama
 ollama serve
 ```
+
+### Step 6: Redis Status
+
+The Redis client, `ICacheService`, and `CachedMessageService` are registered. Current controllers and `ChatHub` still query EF Core directly, and cache invalidation is not wired into message writes. Redis is therefore optional for the currently exposed application behavior and should not yet be presented as an active performance optimization.
 
 ---
 
@@ -967,7 +981,7 @@ Deployment artifacts are not yet included. In particular, there is no `Dockerfil
 | Formatting | Follow .NET default |
 | Comments | XML documentation for public APIs |
 | Tests | xUnit + FluentAssertions |
-| Architecture | Clean Architecture |
+| Architecture | Layered API, Core, and Infrastructure projects |
 
 ---
 
@@ -990,7 +1004,7 @@ Deployment artifacts are not yet included. In particular, there is no `Dockerfil
 
 <details>
 <summary>Can I use this in production?</summary>
-Treat the current repository as a development project. Rate limiting and security headers are implemented, and non-development environments select a restricted CORS policy, but the configured origins are placeholders. Before production, replace those origins, move credentials and the JWT secret out of `appsettings.json`, make rate-limit configuration authoritative, add deployment artifacts, and validate the application and load-test thresholds in the target environment.
+Treat the current repository as a development project. Rate limiting is implemented and non-development environments select a restricted CORS policy, but its origins are placeholders. Before production, replace those origins, add response-security headers, make rate-limit configuration authoritative, add deployment artifacts and observability, and validate the application and load-test thresholds in the target environment. Production secrets should come from a managed secret store; .NET User Secrets are for local development only.
 </details>
 
 <details>
