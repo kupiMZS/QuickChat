@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Net.Http.Headers;
+using System.Text.Json;
 using FluentAssertions;
 using Xunit;
 
@@ -40,12 +42,24 @@ public class MessagesControllerTests : IClassFixture<CustomWebApplicationFactory
         var loginResult = await loginResponse.Content.ReadFromJsonAsync<Dictionary<string, string>>();
         var token = loginResult?["token"];
 
-        _client.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
-        var response = await _client.GetAsync("/api/Messages/room/1");
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var roomResponse = await _client.PostAsJsonAsync("/api/Rooms", new
+        {
+            name = $"Message Room {Guid.NewGuid():N}"[..32],
+            description = "Room created by the message-history integration test",
+            isPrivate = false
+        });
+        roomResponse.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        using var roomJson = JsonDocument.Parse(await roomResponse.Content.ReadAsStringAsync());
+        var roomId = roomJson.RootElement.GetProperty("id").GetInt32();
+
+        var response = await _client.GetAsync($"/api/Messages/room/{roomId}");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var messages = await response.Content.ReadFromJsonAsync<List<object>>();
-        messages.Should().NotBeNull();
+        using var responseJson = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        responseJson.RootElement.GetProperty("data").ValueKind.Should().Be(JsonValueKind.Array);
     }
 
     [Fact]

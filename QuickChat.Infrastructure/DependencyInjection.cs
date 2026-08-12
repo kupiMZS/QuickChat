@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using QuickChat.Core.Interfaces;
 using QuickChat.Infrastructure.Data;
 using QuickChat.Infrastructure.Services;
+using StackExchange.Redis;
 
 namespace QuickChat.Infrastructure
 {
@@ -42,10 +43,21 @@ namespace QuickChat.Infrastructure
 
         public static IServiceCollection AddRedisCache(this IServiceCollection services, IConfiguration configuration)
         {
+            var connectionString = configuration.GetConnectionString("RedisConnection")
+                ?? throw new InvalidOperationException("Redis connection string is not configured.");
+            var instanceName = configuration["CacheSettings:InstanceName"] ?? "QuickChat_";
+
             services.AddStackExchangeRedisCache(options =>
             {
-                options.Configuration = configuration.GetConnectionString("RedisConnection");
-                options.InstanceName = "QuickChat_";
+                options.Configuration = connectionString;
+                options.InstanceName = instanceName;
+            });
+
+            services.AddSingleton<IConnectionMultiplexer>(_ =>
+            {
+                var options = ConfigurationOptions.Parse(connectionString);
+                options.AbortOnConnectFail = false;
+                return ConnectionMultiplexer.Connect(options);
             });
 
             return services;

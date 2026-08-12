@@ -58,7 +58,7 @@ public class CachedMessageService : IMessageService
 
     public async Task InvalidateCacheAsync(int roomId)
     {
-        await _cache.RemoveAsync($"messages:room:{roomId}:recent:*");
+        await _cache.RemoveByPatternAsync($"messages:room:{roomId}:recent:*");
         _logger.LogInformation("🗑️ Cache invalidated for room {RoomId}", roomId);
     }
 }

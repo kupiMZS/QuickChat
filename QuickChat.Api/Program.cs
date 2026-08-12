@@ -26,12 +26,8 @@ builder.Services.AddInfrastructure(builder.Configuration);
 // 4. Add AI Services
 builder.Services.AddAiServices();
 
-// 5. Add Redis Caching
-builder.Services.AddStackExchangeRedisCache(options =>
-{
-    options.Configuration = builder.Configuration.GetConnectionString("RedisConnection");
-    options.InstanceName = "QuickChat_";
-});
+// 5. Add Redis caching and the supported multiplexer used for key invalidation
+builder.Services.AddRedisCache(builder.Configuration);
 
 // 5.5 Add Cache Services (ICacheService, IMessageService)
 builder.Services.AddCacheServices();
@@ -54,9 +50,25 @@ builder
 
 // 8. Add JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
-var secretKey = Encoding.ASCII.GetBytes(
-    jwtSettings["SecretKey"] ?? throw new InvalidOperationException("JWT SecretKey not configured")
-);
+var jwtSecret = jwtSettings["SecretKey"];
+
+// WebApplicationFactory applies ConfigureWebHost customizations after this
+// top-level startup code runs. Use a fixed, non-production key only for the
+// isolated Test environment so integration tests can construct the host.
+if (string.IsNullOrWhiteSpace(jwtSecret) && builder.Environment.IsEnvironment("Test"))
+{
+    jwtSecret = "QuickChatIntegrationTestsOnlySigningKey2026";
+    builder.Configuration["JwtSettings:SecretKey"] = jwtSecret;
+}
+
+if (string.IsNullOrWhiteSpace(jwtSecret))
+{
+    throw new InvalidOperationException(
+        "JWT SecretKey is not configured. Use .NET User Secrets for local development or a managed secret store in deployed environments."
+    );
+}
+
+var secretKey = Encoding.ASCII.GetBytes(jwtSecret);
 
 builder
     .Services.AddAuthentication(options =>
@@ -221,8 +233,9 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference("/scalar");
 }
 
-// 3. HTTPS redirection (skip in test environment)
-if (!app.Environment.IsEnvironment("Test"))
+// 3. HTTPS redirection. The default Development profile is HTTP-only, so
+// redirect only outside Development and tests.
+if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Test"))
 {
     app.UseHttpsRedirection();
 }
