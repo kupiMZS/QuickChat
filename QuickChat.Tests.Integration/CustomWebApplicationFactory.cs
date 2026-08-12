@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using QuickChat.Infrastructure.Data;
 
 namespace QuickChat.Tests.Integration;
@@ -11,7 +12,11 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
     private static readonly object _lock = new object();
     private static bool _databaseInitialized = false;
     
-    private const string TestConnectionString = "Server=localhost;Database=QuickChatTestDb_Integration;User Id=sa;Password=MyDev@2026;Trusted_Connection=false;Encrypt=false;TrustServerCertificate=true;";
+    private static readonly string TestConnectionString =
+        Environment.GetEnvironmentVariable("TEST_DB_CONNECTION")
+        ?? throw new InvalidOperationException(
+            "TEST_DB_CONNECTION must be set before running integration tests."
+        );
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -47,6 +52,14 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                     _databaseInitialized = true;
                 }
             }
+        });
+
+        // Keep integration-test output focused on warnings and failures.
+        builder.ConfigureLogging(logging =>
+        {
+            logging.ClearProviders();
+            logging.AddConsole();
+            logging.SetMinimumLevel(LogLevel.Warning);
         });
     }
 }

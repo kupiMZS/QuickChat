@@ -15,11 +15,11 @@ jobs:
         image: mcr.microsoft.com/mssql/server:2022-latest
         env:
           ACCEPT_EULA: Y
-          SA_PASSWORD: YourStrongPassword!
+          MSSQL_SA_PASSWORD: QuickChat_CI_2026!
         ports:
           - 1433:1433
         options: >-
-          --health-cmd "sqlcmd -S localhost -U sa -P YourStrongPassword! -Q 'SELECT 1' || exit 1"
+          --health-cmd "sqlcmd -S localhost -U sa -P 'QuickChat_CI_2026!' -Q 'SELECT 1' || exit 1"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -43,14 +43,5 @@ jobs:
     
     - name: Run integration tests
       run: dotnet test QuickChat.Tests.Integration/QuickChat.Tests.Integration.csproj --no-build --verbosity normal
-
-  docker-build:
-    needs: build-and-test
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
-    
-    steps:
-    - uses: actions/checkout@v4
-    
-    - name: Build Docker image
-      run: docker build -t quickchat-api .
+      env:
+        TEST_DB_CONNECTION: Server=localhost;Database=QuickChatTestDb_Integration;User Id=sa;Password=QuickChat_CI_2026!;Trusted_Connection=false;Encrypt=false;TrustServerCertificate=true;Connect Timeout=5;

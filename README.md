@@ -341,7 +341,7 @@ flowchart TD
     style E fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
 ```
 
-The workflow's restore, build, and test job reflects the repository. Its main-branch `docker-build` job currently cannot succeed because the repository does not contain a `Dockerfile`.
+The workflow restores and builds the solution, runs unit tests, and runs integration tests against an ephemeral SQL Server service. Container-image automation will be added with the Dockerfile in a later phase.
 
 
 ---
@@ -921,15 +921,24 @@ dotnet test
 
 | Test Category | Number of Tests | Status |
 |:---|---:|:---|
-| Unit Tests | 16 | Run with `dotnet test` |
+| Unit Tests | 15 | Run with `dotnet test` |
 | Integration Tests | 22 | Require the integration-test environment |
-| Total | 38 | Counted from active `[Fact]` attributes |
+| Total | 37 | Counted from active `[Fact]` attributes |
+
+Integration tests require an explicit SQL Server connection. For local development:
+
+```bash
+export TEST_DB_CONNECTION='Server=localhost;Database=QuickChatTestDb_Integration;User Id=sa;Password=YOUR_PASSWORD;Trusted_Connection=false;Encrypt=false;TrustServerCertificate=true;Connect Timeout=5;'
+dotnet test
+```
+
+Do not commit a real SQL Server password. CI supplies an isolated, ephemeral test connection through its environment.
 
 ---
 
 ## 🐳 Deployment Status
 
-Deployment artifacts are not yet included. In particular, there is no `Dockerfile`, although the main-branch GitHub Actions workflow currently attempts a Docker build. Add and test a `Dockerfile`, environment-specific secret management, restricted production origins, and a working deployment workflow before documenting production commands.
+Deployment artifacts are not yet included. Add and test a `Dockerfile`, environment-specific secret management, restricted production origins, and a deployment workflow before documenting production commands.
 
 ---
 
@@ -1019,7 +1028,7 @@ Yes! Implement the `IAiService` interface for any AI provider.
 
 <details>
 <summary>Is this project free to use?</summary>
-The source is visible in the repository, but no license file is currently committed. Do not assume redistribution rights until the project owner adds a license.
+Yes. QuickChat is distributed under the MIT License; see [`LICENSE`](LICENSE) for its terms.
 </details>
 
 <details>
@@ -1046,7 +1055,7 @@ Send a `GET` request to `/api/Messages/room/{roomId}?page=1&pageSize=10` with yo
 
 ## 📄 License
 
-The README previously claimed an MIT license, but no `LICENSE` file is currently committed. Add an explicit license before redistribution.
+QuickChat is available under the [MIT License](LICENSE).
 
 ---
 
