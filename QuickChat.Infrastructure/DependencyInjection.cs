@@ -18,7 +18,7 @@ namespace QuickChat.Infrastructure
                 options.UseSqlServer(
                     configuration.GetConnectionString("DefaultConnection"),
                     b => b.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName)));
-            
+
             return services;
         }
 

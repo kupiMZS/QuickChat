@@ -29,7 +29,7 @@ public class AuthTests : BaseIntegrationTest
 
         // Act - Register
         var registerResponse = await Client.PostAsync("/api/Auth/register", content);
-        
+
         // Assert - Register
         Assert.Equal(System.Net.HttpStatusCode.OK, registerResponse.StatusCode);
 
@@ -46,10 +46,10 @@ public class AuthTests : BaseIntegrationTest
 
         // Assert - Login
         Assert.Equal(System.Net.HttpStatusCode.OK, loginResponse.StatusCode);
-        
+
         var loginResult = await JsonSerializer.DeserializeAsync<Dictionary<string, string>>(
             await loginResponse.Content.ReadAsStreamAsync());
-        
+
         Assert.NotNull(loginResult);
         Assert.Contains("token", loginResult.Keys);
         Assert.NotEmpty(loginResult["token"]);

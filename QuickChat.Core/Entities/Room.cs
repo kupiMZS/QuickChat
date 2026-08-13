@@ -8,7 +8,7 @@ namespace QuickChat.Core.Entities
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public int CreatedByUserId { get; set; }
         public bool IsPrivate { get; set; }
-        
+
         public User CreatedByUser { get; set; } = null!;
         public ICollection<Message> Messages { get; set; } = new List<Message>();
         public ICollection<UserRoom> UserRooms { get; set; } = new List<UserRoom>();

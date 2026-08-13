@@ -48,8 +48,8 @@ public class GlobalExceptionMiddleware
             StatusCode = statusCode,
             Message = exception.Message,
             Timestamp = DateTime.UtcNow,
-            StackTrace = context.Request.Headers.ContainsKey("X-Show-Stack-Trace") 
-                ? exception.StackTrace 
+            StackTrace = context.Request.Headers.ContainsKey("X-Show-Stack-Trace")
+                ? exception.StackTrace
                 : null
         };
 

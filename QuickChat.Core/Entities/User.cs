@@ -9,7 +9,7 @@ namespace QuickChat.Core.Entities
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime LastActiveAt { get; set; } = DateTime.UtcNow;
         public bool IsOnline { get; set; }
-        
+
         public ICollection<Message> Messages { get; set; } = new List<Message>();
         public ICollection<UserRoom> UserRooms { get; set; } = new List<UserRoom>();
     }
