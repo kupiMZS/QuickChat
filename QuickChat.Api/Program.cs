@@ -1,16 +1,43 @@
 using System.Text;
 using System.Threading.RateLimiting;
+using HealthChecks.Redis;
+using HealthChecks.Uris;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using OpenTelemetry;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
 using QuickChat.Api.Hubs;
+using QuickChat.Api.Middleware;
 using QuickChat.Core.Entities;
 using QuickChat.Infrastructure;
 using QuickChat.Infrastructure.Data;
 using Scalar.AspNetCore;
+using Serilog;
+
+// ========== CONFIGURE SERILOG ==========
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft", Serilog.Events.LogEventLevel.Warning)
+    .MinimumLevel.Override("Microsoft.EntityFrameworkCore", Serilog.Events.LogEventLevel.Warning)
+    .MinimumLevel.Override("Microsoft.AspNetCore", Serilog.Events.LogEventLevel.Warning)
+    .MinimumLevel.Override("OpenTelemetry", Serilog.Events.LogEventLevel.Warning)
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .WriteTo.File(
+        "logs/quickchat-.log",
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 7,
+        outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] [{CorrelationId}] {Message:lj}{NewLine}{Exception}"
+    )
+    .CreateLogger();
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Use Serilog
+builder.Host.UseSerilog();
 
 // ========== ADD SERVICES ==========
 
@@ -186,13 +213,13 @@ builder.Services.AddCors(options =>
         {
             corsBuilder
                 .WithOrigins(
-                    "https://yourdomain.com", // Your production domain
-                    "https://www.yourdomain.com", // www subdomain
-                    "https://quickchat.yourdomain.com", // Subdomain
-                    "https://your-app-name.azurewebsites.net", // Azure default URL
-                    "https://localhost:7092", // For local HTTPS testing
-                    "https://localhost:5009", // For local HTTP testing
-                    "http://localhost:5009" // For local HTTP testing
+                    "https://yourdomain.com",
+                    "https://www.yourdomain.com",
+                    "https://quickchat.yourdomain.com",
+                    "https://your-app-name.azurewebsites.net",
+                    "https://localhost:7092",
+                    "https://localhost:5009",
+                    "http://localhost:5009"
                 )
                 .AllowAnyMethod()
                 .AllowAnyHeader()
@@ -217,6 +244,56 @@ builder.Services.AddCors(options =>
     );
 });
 
+// ========== 12. ADD OPEN TELEMETRY ==========
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation(options =>
+        {
+            options.Filter = (context) => 
+                !context.Request.Path.StartsWithSegments("/health") &&
+                !context.Request.Path.StartsWithSegments("/health/live") &&
+                !context.Request.Path.StartsWithSegments("/health/ready");
+        })
+        .AddHttpClientInstrumentation()
+        .AddSqlClientInstrumentation()
+        .AddSource("QuickChat.*")
+        // .AddConsoleExporter()  // ← REMOVED - stops console spam
+        // Uncomment for OTLP endpoint (Grafana Tempo, Jaeger)
+        // .AddOtlpExporter(options =>
+        // {
+        //     options.Endpoint = new Uri("http://localhost:4317");
+        // })
+    )
+    .WithMetrics(metrics => metrics
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        // .AddRuntimeInstrumentation()  // ← REMOVED - too noisy
+        // .AddConsoleExporter()        // ← REMOVED - stops console spam
+        // Uncomment for Prometheus
+        // .AddPrometheusExporter()
+        // Uncomment for OTLP
+        // .AddOtlpExporter()
+    );
+
+// ========== 13. ADD HEALTH CHECKS ==========
+var ollamaBaseUrl = builder.Configuration["AiSettings:BaseUrl"] ?? "http://localhost:11434";
+
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<AppDbContext>(
+        name: "SQL Server",
+        failureStatus: Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy,
+        tags: new[] { "database", "ready" })
+    .AddRedis(
+        builder.Configuration.GetConnectionString("RedisConnection") ?? "localhost:6379",
+        name: "Redis",
+        failureStatus: Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy,
+        tags: new[] { "cache", "ready" })
+    .AddUrlGroup(
+        new Uri($"{ollamaBaseUrl.TrimEnd('/')}/api/tags"),
+        name: "Ollama",
+        failureStatus: Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy,
+        tags: new[] { "ai", "ready" });
+
 // ========== BUILD THE APP ==========
 
 var app = builder.Build();
@@ -226,24 +303,27 @@ var app = builder.Build();
 // 1. Rate Limiting (MUST be before routing)
 app.UseRateLimiter();
 
-// 2. OpenAPI and Scalar UI
+// 2. Correlation ID Middleware (MUST be early in pipeline)
+app.UseMiddleware<CorrelationIdMiddleware>();
+
+// 3. OpenAPI and Scalar UI
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference("/scalar");
 }
 
-// 3. HTTPS redirection. The default Development profile is HTTP-only, so
+// 4. HTTPS redirection. The default Development profile is HTTP-only, so
 // redirect only outside Development and tests.
 if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Test"))
 {
     app.UseHttpsRedirection();
 }
 
-// 4. Serve static files
+// 5. Serve static files
 app.UseStaticFiles();
 
-// 5. CORS - Use environment-specific policy
+// 6. CORS - Use environment-specific policy
 if (app.Environment.IsDevelopment())
 {
     app.UseCors("Development");
@@ -257,19 +337,36 @@ else
     app.UseCors("Production");
 }
 
-// 6. Authentication
+// 7. Authentication
 app.UseAuthentication();
 
-// 7. Authorization
+// 8. Authorization
 app.UseAuthorization();
 
-// 8. Map controllers
+// 9. Map controllers
 app.MapControllers();
 
-// 9. Map SignalR Hub
+// 10. Map SignalR Hub
 app.MapHub<ChatHub>("/chathub");
 
-// 10. Create database and seed data
+// 11. Health Checks
+app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = _ => false
+});
+
+app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = _ => true
+});
+
+app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = _ => true,
+    AllowCachingResponses = false
+});
+
+// 12. Create database and seed data
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -277,3 +374,6 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.Run();
+
+// Make the Program class accessible to tests
+public partial class Program { }
