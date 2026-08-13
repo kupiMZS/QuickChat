@@ -9,7 +9,6 @@ on:
 permissions:
   actions: read
   contents: read
-  security-events: write
 
 env:
   DOTNET_VERSION: '10.0.x'
@@ -82,11 +81,12 @@ jobs:
           format: 'sarif'
           output: 'trivy-results.sarif'
 
-      - name: Upload Trivy results to GitHub Security
-        continue-on-error: true
-        uses: github/codeql-action/upload-sarif@v4
+      - name: Upload Trivy filesystem report
+        uses: actions/upload-artifact@v4
         with:
-          sarif_file: 'trivy-results.sarif'
+          name: trivy-filesystem-results
+          path: trivy-results.sarif
+          if-no-files-found: error
 
   # ============================================================
   # 4. DOCKER BUILD
@@ -94,7 +94,7 @@ jobs:
   docker-build:
     runs-on: ubuntu-latest
     needs: security-scan
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/portfolio-hardening'
 
     steps:
       - uses: actions/checkout@v4
@@ -119,11 +119,12 @@ jobs:
           format: 'sarif'
           output: 'trivy-image-results.sarif'
 
-      - name: Upload image scan results
-        continue-on-error: true
-        uses: github/codeql-action/upload-sarif@v4
+      - name: Upload Trivy image report
+        uses: actions/upload-artifact@v4
         with:
-          sarif_file: 'trivy-image-results.sarif'
+          name: trivy-image-results
+          path: trivy-image-results.sarif
+          if-no-files-found: error
 
   # ============================================================
   # 5. PUBLISH TO GHCR (main branch only)
