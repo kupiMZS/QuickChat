@@ -9,14 +9,12 @@ namespace QuickChat.Tests.Integration;
 
 public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
-    private static readonly object _lock = new object();
-    private static bool _databaseInitialized = false;
-    
-    private static readonly string TestConnectionString =
-        Environment.GetEnvironmentVariable("TEST_DB_CONNECTION")
-        ?? throw new InvalidOperationException(
-            "TEST_DB_CONNECTION must be set before running integration tests."
-        );
+    private readonly string _connectionString;
+
+    public CustomWebApplicationFactory(string connectionString)
+    {
+        _connectionString = connectionString;
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -33,28 +31,20 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                 services.Remove(descriptor);
             }
 
-            // Add SQL Server for testing
+            // Add SQL Server for testing using the container connection string
             services.AddDbContext<AppDbContext>(options =>
             {
-                options.UseSqlServer(TestConnectionString);
+                options.UseSqlServer(_connectionString);
             });
 
-            // Ensure database is created only once
-            lock (_lock)
-            {
-                if (!_databaseInitialized)
-                {
-                    var sp = services.BuildServiceProvider();
-                    using var scope = sp.CreateScope();
-                    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                    db.Database.EnsureDeleted();
-                    db.Database.EnsureCreated();
-                    _databaseInitialized = true;
-                }
-            }
+            // Apply the same migrations used by the application.
+            var sp = services.BuildServiceProvider();
+            using var scope = sp.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Database.Migrate();
         });
 
-        // Keep integration-test output focused on warnings and failures.
+        // Reduce noisy EF Core logs during tests
         builder.ConfigureLogging(logging =>
         {
             logging.ClearProviders();

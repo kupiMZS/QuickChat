@@ -13,7 +13,9 @@ public sealed class SqlServerFixture : IAsyncLifetime
         new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")
             .WithPassword(TestPassword)
             .WithEnvironment("ACCEPT_EULA", "Y")
-            .WithCleanUp(true)
+            // Avoid pulling the Ryuk helper image. DisposeAsync still removes
+            // this explicitly managed container when the collection finishes.
+            .WithCleanUp(false)
             .Build();
 
     public string ConnectionString =>
@@ -23,13 +25,10 @@ public sealed class SqlServerFixture : IAsyncLifetime
     {
         await Container.StartAsync();
 
-        // Create the test database
-        using var connection = new SqlConnection(Container.GetConnectionString());
+        await using var connection = new SqlConnection(Container.GetConnectionString());
         await connection.OpenAsync();
 
-        using var command = new SqlCommand(
-            $"CREATE DATABASE [{DatabaseName}]",
-            connection);
+        await using var command = new SqlCommand($"CREATE DATABASE [{DatabaseName}]", connection);
         await command.ExecuteNonQueryAsync();
     }
 

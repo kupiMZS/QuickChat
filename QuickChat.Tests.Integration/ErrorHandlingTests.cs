@@ -1,18 +1,16 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using QuickChat.Tests.Integration.Fixtures;
 using Xunit;
 
 namespace QuickChat.Tests.Integration;
 
-public class ErrorHandlingTests : IClassFixture<CustomWebApplicationFactory>
+public class ErrorHandlingTests : BaseIntegrationTest
 {
-    private readonly HttpClient _client;
+    private HttpClient _client => Client;
 
-    public ErrorHandlingTests(CustomWebApplicationFactory factory)
-    {
-        _client = factory.CreateClient();
-    }
+    public ErrorHandlingTests(SqlServerFixture fixture) : base(fixture) { }
 
     [Fact]
     public async Task Invalid_Route_Should_Return_404()

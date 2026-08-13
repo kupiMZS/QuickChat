@@ -1,18 +1,16 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using QuickChat.Tests.Integration.Fixtures;
 using Xunit;
 
 namespace QuickChat.Tests.Integration.Controllers;
 
-public class AuthControllerTests : IClassFixture<CustomWebApplicationFactory>
+public class AuthControllerTests : BaseIntegrationTest
 {
-    private readonly HttpClient _client;
+    private HttpClient _client => Client;
 
-    public AuthControllerTests(CustomWebApplicationFactory factory)
-    {
-        _client = factory.CreateClient();
-    }
+    public AuthControllerTests(SqlServerFixture fixture) : base(fixture) { }
 
     [Fact]
     public async Task Register_Should_Return_Success()

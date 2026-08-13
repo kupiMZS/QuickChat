@@ -33,7 +33,7 @@ public class MessagesController : ControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 50)
     {
-        var userId = GetUserId();
+        var userId = await GetUserIdAsync();
         if (!userId.HasValue) return Unauthorized();
 
         // Check if user is in this room
@@ -52,7 +52,7 @@ public class MessagesController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> SendMessage([FromBody] SendMessageRequest request)
     {
-        var userId = GetUserId();
+        var userId = await GetUserIdAsync();
         if (!userId.HasValue)
             return Unauthorized();
 
@@ -89,12 +89,26 @@ public class MessagesController : ControllerBase
         });
     }
 
-    private int? GetUserId()
+    private async Task<int?> GetUserIdAsync()
     {
-        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (int.TryParse(userIdClaim, out var userId))
+        var idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+            ?? User.FindFirst("nameid")?.Value
+            ?? User.FindFirst("userId")?.Value;
+
+        if (int.TryParse(idClaim, out var userId))
             return userId;
-        return null;
+
+        var username = User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value
+            ?? User.FindFirst(ClaimTypes.Name)?.Value
+            ?? User.FindFirst("unique_name")?.Value;
+
+        if (string.IsNullOrWhiteSpace(username))
+            return null;
+
+        return await _dbContext.Users
+            .Where(user => user.UserName == username)
+            .Select(user => (int?)user.Id)
+            .FirstOrDefaultAsync();
     }
 }
 
