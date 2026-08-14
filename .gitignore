@@ -7,4 +7,8 @@ TestResults/
 *.trx
 **/bin/
 **/obj/
+
+# Runtime logs
+**/logs/
+
 .env

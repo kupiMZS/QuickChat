@@ -249,7 +249,7 @@ builder.Services.AddOpenTelemetry()
     .WithTracing(tracing => tracing
         .AddAspNetCoreInstrumentation(options =>
         {
-            options.Filter = (context) => 
+            options.Filter = (context) =>
                 !context.Request.Path.StartsWithSegments("/health") &&
                 !context.Request.Path.StartsWithSegments("/health/live") &&
                 !context.Request.Path.StartsWithSegments("/health/ready");
@@ -257,22 +257,22 @@ builder.Services.AddOpenTelemetry()
         .AddHttpClientInstrumentation()
         .AddSqlClientInstrumentation()
         .AddSource("QuickChat.*")
-        // .AddConsoleExporter()  // ← REMOVED - stops console spam
-        // Uncomment for OTLP endpoint (Grafana Tempo, Jaeger)
-        // .AddOtlpExporter(options =>
-        // {
-        //     options.Endpoint = new Uri("http://localhost:4317");
-        // })
+    // .AddConsoleExporter()  // ← REMOVED - stops console spam
+    // Uncomment for OTLP endpoint (Grafana Tempo, Jaeger)
+    // .AddOtlpExporter(options =>
+    // {
+    //     options.Endpoint = new Uri("http://localhost:4317");
+    // })
     )
     .WithMetrics(metrics => metrics
         .AddAspNetCoreInstrumentation()
         .AddHttpClientInstrumentation()
-        // .AddRuntimeInstrumentation()  // ← REMOVED - too noisy
-        // .AddConsoleExporter()        // ← REMOVED - stops console spam
-        // Uncomment for Prometheus
-        // .AddPrometheusExporter()
-        // Uncomment for OTLP
-        // .AddOtlpExporter()
+    // .AddRuntimeInstrumentation()  // ← REMOVED - too noisy
+    // .AddConsoleExporter()        // ← REMOVED - stops console spam
+    // Uncomment for Prometheus
+    // .AddPrometheusExporter()
+    // Uncomment for OTLP
+    // .AddOtlpExporter()
     );
 
 // ========== 13. ADD HEALTH CHECKS ==========
