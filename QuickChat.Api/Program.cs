@@ -53,11 +53,9 @@ builder.Services.AddInfrastructure(builder.Configuration);
 // 4. Add AI Services
 builder.Services.AddAiServices();
 
-// 5. Add Redis caching and the supported multiplexer used for key invalidation
-builder.Services.AddRedisCache(builder.Configuration);
-
-// 5.5 Add Cache Services (ICacheService, IMessageService)
-builder.Services.AddCacheServices();
+// 5. Add the configured cache provider and message caching service.
+// Memory is suitable for a single-instance demo; Redis remains available for scaled deployments.
+builder.Services.AddCacheServices(builder.Configuration);
 
 // 6. Add memory cache as fallback
 builder.Services.AddMemoryCache();
@@ -277,22 +275,32 @@ builder.Services.AddOpenTelemetry()
 
 // ========== 13. ADD HEALTH CHECKS ==========
 var ollamaBaseUrl = builder.Configuration["AiSettings:BaseUrl"] ?? "http://localhost:11434";
+var aiEnabled = builder.Configuration.GetValue("AiSettings:Enabled", false);
 
-builder.Services.AddHealthChecks()
+var healthChecks = builder.Services.AddHealthChecks()
     .AddDbContextCheck<AppDbContext>(
         name: "SQL Server",
         failureStatus: Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy,
-        tags: new[] { "database", "ready" })
-    .AddRedis(
+        tags: new[] { "database", "ready" });
+
+if ((builder.Configuration["CacheSettings:Provider"] ?? "Memory")
+    .Equals("Redis", StringComparison.OrdinalIgnoreCase))
+{
+    healthChecks.AddRedis(
         builder.Configuration.GetConnectionString("RedisConnection") ?? "localhost:6379",
         name: "Redis",
         failureStatus: Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy,
-        tags: new[] { "cache", "ready" })
-    .AddUrlGroup(
+        tags: new[] { "cache", "ready" });
+}
+
+if (aiEnabled)
+{
+    healthChecks.AddUrlGroup(
         new Uri($"{ollamaBaseUrl.TrimEnd('/')}/api/tags"),
         name: "Ollama",
         failureStatus: Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy,
         tags: new[] { "ai", "ready" });
+}
 
 // ========== BUILD THE APP ==========
 
@@ -370,7 +378,7 @@ app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    dbContext.Database.EnsureCreated();
+    dbContext.Database.Migrate();
 }
 
 app.Run();

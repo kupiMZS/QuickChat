@@ -35,9 +35,23 @@ namespace QuickChat.Infrastructure
             return services;
         }
 
-        public static IServiceCollection AddCacheServices(this IServiceCollection services)
+        public static IServiceCollection AddCacheServices(
+            this IServiceCollection services,
+            IConfiguration configuration)
         {
-            services.AddScoped<ICacheService, RedisCacheService>();
+            var provider = configuration["CacheSettings:Provider"] ?? "Memory";
+
+            if (provider.Equals("Redis", StringComparison.OrdinalIgnoreCase))
+            {
+                services.AddRedisCache(configuration);
+                services.AddScoped<ICacheService, RedisCacheService>();
+            }
+            else
+            {
+                services.AddMemoryCache();
+                services.AddSingleton<ICacheService, MemoryCacheService>();
+            }
+
             services.AddScoped<IMessageService, CachedMessageService>();
             return services;
         }
