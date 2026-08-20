@@ -341,7 +341,7 @@ QuickChat uses one EF Core context for ASP.NET Identity tables and chat-domain t
 ### Chat-domain entity relationship diagram
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"background":"transparent","primaryColor":"#172554","primaryTextColor":"#ffffff","primaryBorderColor":"#60a5fa","secondaryColor":"#1e3a5f","secondaryTextColor":"#ffffff","secondaryBorderColor":"#93c5fd","tertiaryColor":"#334155","tertiaryTextColor":"#ffffff","tertiaryBorderColor":"#60a5fa","lineColor":"#cbd5e1","textColor":"#ffffff","titleColor":"#ffffff","edgeLabelBackground":"#0f172a","attributeBackgroundColorOdd":"#172554","attributeBackgroundColorEven":"#1e3a5f","relationColor":"#cbd5e1","relationLabelBackground":"#0f172a","relationLabelColor":"#ffffff"}}}%%
+%%{init: {"theme":"base","themeVariables":{"darkMode":true,"background":"transparent","primaryColor":"#172554","primaryTextColor":"#ffffff","primaryBorderColor":"#60a5fa","secondaryColor":"#1e3a5f","secondaryTextColor":"#ffffff","secondaryBorderColor":"#93c5fd","tertiaryColor":"#334155","tertiaryTextColor":"#ffffff","tertiaryBorderColor":"#60a5fa","lineColor":"#cbd5e1","textColor":"#ffffff","titleColor":"#ffffff","edgeLabelBackground":"#0f172a","relationColor":"#cbd5e1","relationLabelBackground":"#0f172a","relationLabelColor":"#ffffff"}}}%%
 erDiagram
     USER ||--o{ MESSAGE : sends
     USER ||--o{ USER_ROOM : joins
@@ -393,7 +393,7 @@ erDiagram
 ASP.NET Core Identity creates additional tables for authentication and authorization:
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"background":"transparent","primaryColor":"#172554","primaryTextColor":"#ffffff","primaryBorderColor":"#60a5fa","secondaryColor":"#1e3a5f","secondaryTextColor":"#ffffff","secondaryBorderColor":"#93c5fd","tertiaryColor":"#334155","tertiaryTextColor":"#ffffff","tertiaryBorderColor":"#60a5fa","lineColor":"#cbd5e1","textColor":"#ffffff","titleColor":"#ffffff","edgeLabelBackground":"#0f172a","attributeBackgroundColorOdd":"#172554","attributeBackgroundColorEven":"#1e3a5f","relationColor":"#cbd5e1","relationLabelBackground":"#0f172a","relationLabelColor":"#ffffff"}}}%%
+%%{init: {"theme":"base","themeVariables":{"darkMode":true,"background":"transparent","primaryColor":"#172554","primaryTextColor":"#ffffff","primaryBorderColor":"#60a5fa","secondaryColor":"#1e3a5f","secondaryTextColor":"#ffffff","secondaryBorderColor":"#93c5fd","tertiaryColor":"#334155","tertiaryTextColor":"#ffffff","tertiaryBorderColor":"#60a5fa","lineColor":"#cbd5e1","textColor":"#ffffff","titleColor":"#ffffff","edgeLabelBackground":"#0f172a","relationColor":"#cbd5e1","relationLabelBackground":"#0f172a","relationLabelColor":"#ffffff"}}}%%
 erDiagram
     ASP_NET_USERS ||--o{ ASP_NET_USER_CLAIMS : has
     ASP_NET_USERS ||--o{ ASP_NET_USER_LOGINS : has
