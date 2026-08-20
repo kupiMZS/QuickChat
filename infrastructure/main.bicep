@@ -1,138 +1,103 @@
-param environmentName string = 'dev'
-param location string = 'eastus'
+targetScope = 'resourceGroup'
+
+@description('Azure region for the Linux App Service plan and web app.')
+param location string = resourceGroup().location
+
+@description('Name of the F1 Linux App Service plan.')
+param appServicePlanName string
+
+@description('Globally unique name of the web app.')
+param webAppName string
+
+@description('Fully qualified host name of an EXISTING Azure SQL logical server.')
+param sqlServerFqdn string
+
+@description('Name of an EXISTING Azure SQL database. This template never creates or replaces it.')
+param sqlDatabaseName string
+
+@description('SQL administrator/user login used by QuickChat.')
+param sqlAdminUser string = 'sqladmin'
+
+@secure()
+@description('Password for the existing SQL user. Stored as an App Service connection string.')
 param sqlAdminPassword string
 
-// ============================================================
-// RESOURCE NAMES
-// ============================================================
-var resourceGroupName = 'rg-quickchat-${environmentName}'
-var appServicePlanName = 'plan-quickchat-${environmentName}'
-var webAppName = 'app-quickchat-${environmentName}'
-var sqlServerName = 'sql-quickchat-${environmentName}'
-var sqlDatabaseName = 'sqldb-quickchat-${environmentName}'
-var redisCacheName = 'redis-quickchat-${environmentName}'
-var keyVaultName = 'kv-quickchat-${environmentName}'
-var appInsightsName = 'appi-quickchat-${environmentName}'
+@secure()
+@minLength(32)
+@description('JWT signing key. Generate a random value of at least 32 characters.')
+param jwtSecret string
 
-// ============================================================
-// 1. APPLICATION INSIGHTS
-// ============================================================
-resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
-  name: appInsightsName
-  location: location
-  kind: 'web'
-  properties: {
-    Application_Type: 'web'
-  }
-}
-
-// ============================================================
-// 2. KEY VAULT
-// ============================================================
-resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' = {
-  name: keyVaultName
-  location: location
-  properties: {
-    sku: {
-      family: 'A'
-      name: 'standard'
-    }
-    tenantId: subscription().tenantId
-    enableRbacAuthorization: true
-  }
-}
-
-// ============================================================
-// 3. SQL SERVER AND DATABASE
-// ============================================================
-resource sqlServer 'Microsoft.Sql/servers@2023-05-01-preview' = {
-  name: sqlServerName
-  location: location
-  properties: {
-    administratorLogin: 'sqladmin'
-    administratorLoginPassword: sqlAdminPassword
-  }
-}
-
-resource sqlDatabase 'Microsoft.Sql/servers/databases@2023-05-01-preview' = {
-  parent: sqlServer
-  name: sqlDatabaseName
-  location: location
-  sku: {
-    name: 'Basic'
-    tier: 'Basic'
-  }
-}
-
-// ============================================================
-// 4. REDIS CACHE
-// ============================================================
-resource redisCache 'Microsoft.Cache/Redis@2023-08-01' = {
-  name: redisCacheName
-  location: location
-  properties: {
-    sku: {
-      name: 'Basic'
-      family: 'C'
-      capacity: 0
-    }
-    enableNonSslPort: false
-  }
-}
-
-// ============================================================
-// 5. APP SERVICE PLAN
-// ============================================================
-resource appServicePlan 'Microsoft.Web/serverfarms@2023-01-01' = {
+resource appServicePlan 'Microsoft.Web/serverfarms@2023-12-01' = {
   name: appServicePlanName
   location: location
+  kind: 'linux'
   sku: {
-    name: 'B1'
-    tier: 'Basic'
+    name: 'F1'
+    tier: 'Free'
+    capacity: 1
+  }
+  properties: {
+    reserved: true
   }
 }
 
-// ============================================================
-// 6. WEB APP (CONTAINER)
-// ============================================================
-resource webApp 'Microsoft.Web/sites@2023-01-01' = {
+resource webApp 'Microsoft.Web/sites@2023-12-01' = {
   name: webAppName
   location: location
+  kind: 'app,linux'
   properties: {
     serverFarmId: appServicePlan.id
+    httpsOnly: true
+    publicNetworkAccess: 'Enabled'
+    clientAffinityEnabled: false
     siteConfig: {
-      alwaysOn: true
-      linuxFxVersion: 'DOCKER|ghcr.io/kupimzs/quickchat-api:latest'
+      linuxFxVersion: 'DOTNETCORE|10.0'
+      alwaysOn: false
+      webSocketsEnabled: true
+      http20Enabled: true
+      minTlsVersion: '1.2'
+      ftpsState: 'Disabled'
       appSettings: [
         {
           name: 'ASPNETCORE_ENVIRONMENT'
           value: 'Production'
         }
         {
-          name: 'ConnectionStrings__DefaultConnection'
-          value: 'Server=tcp:${sqlServer.properties.fullyQualifiedDomainName},1433;Database=${sqlDatabase.name};User ID=sqladmin;Password=${sqlAdminPassword};Trusted_Connection=false;Encrypt=True;'
+          name: 'CacheSettings__Provider'
+          value: 'Memory'
         }
         {
-          name: 'ConnectionStrings__RedisConnection'
-          value: '${redisCache.properties.hostName}:6380,password=${redisCache.listKeys().primaryKey},ssl=True'
+          name: 'AiSettings__Enabled'
+          value: 'false'
         }
         {
           name: 'JwtSettings__SecretKey'
-          value: '@Microsoft.KeyVault(SecretUri=https://${keyVaultName}.vault.azure.net/secrets/jwt-secret/)'
+          value: jwtSecret
         }
         {
-          name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
-          value: appInsights.properties.ConnectionString
+          name: 'JwtSettings__Issuer'
+          value: 'QuickChat.Api'
+        }
+        {
+          name: 'JwtSettings__Audience'
+          value: 'QuickChat.Client'
+        }
+        {
+          name: 'SCM_DO_BUILD_DURING_DEPLOYMENT'
+          value: 'false'
+        }
+      ]
+      connectionStrings: [
+        {
+          name: 'DefaultConnection'
+          connectionString: 'Server=tcp:${sqlServerFqdn},1433;Initial Catalog=${sqlDatabaseName};User ID=${sqlAdminUser};Password=${sqlAdminPassword};Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;'
+          type: 'SQLAzure'
         }
       ]
     }
   }
 }
 
-// ============================================================
-// 7. OUTPUTS
-// ============================================================
+output appName string = webApp.name
 output appUrl string = 'https://${webApp.properties.defaultHostName}'
-output sqlConnectionString string = 'Server=tcp:${sqlServer.properties.fullyQualifiedDomainName},1433;Database=${sqlDatabase.name};User ID=sqladmin;Password=${sqlAdminPassword};Trusted_Connection=false;Encrypt=True;'
-output redisConnectionString string = '${redisCache.properties.hostName}:6380,password=${redisCache.listKeys().primaryKey},ssl=True'
-output appInsightsConnectionString string = appInsights.properties.ConnectionString
+output planName string = appServicePlan.name

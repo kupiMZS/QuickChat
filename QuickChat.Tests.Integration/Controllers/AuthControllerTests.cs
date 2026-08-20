@@ -1,3 +1,4 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
@@ -15,10 +16,11 @@ public class AuthControllerTests : BaseIntegrationTest
     [Fact]
     public async Task Register_Should_Return_Success()
     {
+        var username = "test_" + Guid.NewGuid().ToString("N")[..8];
         var request = new
         {
-            username = "test_" + Guid.NewGuid().ToString().Substring(0, 8),
-            email = "test@example.com",
+            username,
+            email = $"{username}@example.com",
             displayName = "Test User",
             password = "Password123!"
         };
@@ -69,6 +71,9 @@ public class AuthControllerTests : BaseIntegrationTest
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>();
         result.Should().ContainKey("token");
         result?["token"].Should().NotBeNullOrEmpty();
+
+        var token = new JwtSecurityTokenHandler().ReadJwtToken(result!["token"]);
+        token.Claims.Single(claim => claim.Type == "displayName").Value.Should().Be("Login User");
     }
 
     [Fact]

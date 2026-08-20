@@ -1,1079 +1,1031 @@
 <div align="center">
 
-# 🚀 QuickChat
+# QuickChat
 
-### AI-Powered Real-Time Chat API
+### Real-time chat with ASP.NET Core, SignalR, SQL Server, JWT, optional Redis, and optional local AI
 
-[![.NET Version](https://img.shields.io/badge/.NET-10.0-blueviolet?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![AI](https://img.shields.io/badge/AI-Ollama-orange?style=for-the-badge&logo=ollama&logoColor=white)]()
-[![Database](https://img.shields.io/badge/Database-SQL%20Server-blue?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)]()
-[![SignalR](https://img.shields.io/badge/SignalR-Real--time-blueviolet?style=for-the-badge&logo=signalr&logoColor=white)]()
-[![Redis](https://img.shields.io/badge/Redis-Caching-red?style=for-the-badge&logo=redis&logoColor=white)]()
-[![Rate Limiting](https://img.shields.io/badge/Rate%20Limiting-Enabled-brightgreen?style=for-the-badge)]()
-[![Security](https://img.shields.io/badge/Security-JWT%20%2B%20Identity-green?style=for-the-badge)]()
+[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![Azure](https://img.shields.io/badge/Azure-Live_Demo-0078D4?logo=microsoftazure&logoColor=white)](https://app-quickchat-kabbo-2026.azurewebsites.net/index.html?release=7.1)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+## **[Open the live demo](https://app-quickchat-kabbo-2026.azurewebsites.net/index.html?release=7.1)**
 
 </div>
 
 ---
 
-## 🌐 Local Development URLs
+## What is QuickChat?
 
-| Service | URL |
-|:---|:---|
-| **API and root information** | `http://localhost:5009/` |
-| **API documentation (Development)** | `http://localhost:5009/scalar` |
-| **Health check** | `http://localhost:5009/api/health` |
-| **Chat client** | `http://localhost:5009/index.html` |
+QuickChat is a small but complete chat application. A visitor can create an account, sign in, join a numbered room, exchange messages with another user instantly, and reload earlier messages from SQL Server.
 
-Register users through `POST /api/auth/register`, then obtain separate JWTs through `POST /api/auth/login`. No hosted demo or pre-seeded demo account is included in this repository.
+This README serves two audiences:
 
----
+- **Recruiters and reviewers** can try the demo and understand the design quickly.
+- **Beginners** can run the existing repository and learn how to rebuild its architecture from scratch.
 
-## 📖 Table of Contents
+This is a portfolio and learning project, not a replacement for a production service such as Slack.
+
+## Try the live demo
+
+1. Open **[QuickChat on Azure](https://app-quickchat-kabbo-2026.azurewebsites.net/index.html?release=7.1)**.
+2. Select **Create account**.
+3. Enter a username, display name, email, and password.
+4. Join Room `1`.
+5. Open the link in an incognito/private window.
+6. Create a second account, join Room `1`, and chat between the two windows.
+
+The browser obtains and stores the JWT automatically. Visitors never need to paste a token.
+
+> The demo uses Azure's free F1 plan and an auto-pausing SQL database. The first request can be slow while they wake up. F1 can also stop temporarily after its daily CPU allowance is exhausted.
+
+| Live component | Configuration |
+|---|---|
+| Hosting | Azure App Service Linux F1 |
+| Database | Azure SQL Database free offer with AutoPause |
+| Authentication | ASP.NET Core Identity + JWT |
+| Real-time connection | SignalR with WebSockets |
+| Cache | In-process memory cache |
+| AI | Disabled in Azure; available locally with Ollama |
+| Redis | Not deployed in Azure to avoid a paid resource |
+
+Health: [liveness](https://app-quickchat-kabbo-2026.azurewebsites.net/health/live) · [readiness](https://app-quickchat-kabbo-2026.azurewebsites.net/health/ready) · [API status](https://app-quickchat-kabbo-2026.azurewebsites.net/api/health)
+
+## Screenshots
+
+### Interactive API documentation
+
+![Scalar API documentation](docs/screenshots/scalar-api-overview.png)
+
+### Registration endpoint
+
+![Registration endpoint in Scalar](docs/screenshots/scalar-registration-endpoint.png)
+
+### Real-time two-user conversation
+
+![Alice receives Bob's message](docs/screenshots/alice-receives-bob-message.png)
+
+![Bob receives Alice's message](docs/screenshots/bob-receives-alice-message.png)
+
+### Persistent message history
+
+![Message history and sending](docs/screenshots/message-history-and-send.png)
 
 <details>
-<summary>Click to expand</summary>
+<summary>More chat screenshots</summary>
 
-1. [Why QuickChat?](#-why-quickchat)
-2. [Local Development URLs](#-local-development-urls)
-3. [Features](#-features)
-4. [Architecture Overview](#-architecture-overview)
-5. [Real-Time Communication](#-real-time-communication)
-6. [Technology Stack](#-technology-stack)
-7. [Performance Metrics](#-performance-metrics)
-8. [What You'll Learn](#-what-youll-learn)
-9. [Database Schema](#-database-schema)
-10. [API Endpoints](#-api-endpoints)
-11. [AI Integration](#-ai-integration)
-12. [Security Features](#-security-features)
-13. [Prerequisites](#-prerequisites)
-14. [Implementation Guide](#-implementation-guide)
-15. [Running the Project](#-running-the-project)
-16. [Testing](#-testing)
-17. [Deployment](#-deployment)
-18. [Troubleshooting](#-troubleshooting)
-19. [Contributing](#-contributing)
-20. [Resources](#-resources--further-reading)
-21. [FAQ](#-faq)
-22. [License](#-license)
+![Alice before joining](docs/screenshots/alice-before-joining-room.png)
+
+![Alice joined a room](docs/screenshots/alice-joined-room.png)
+
+![Alice sends messages](docs/screenshots/alice-sends-messages.png)
+
+![Bob authenticated](docs/screenshots/bob-authenticated-client.png)
 
 </details>
 
----
+## Features
 
-## 💡 Why QuickChat?
+| Area | Implementation |
+|---|---|
+| Accounts | Registration and login with ASP.NET Core Identity |
+| Security | Password hashing, signed JWTs, authorization, CORS, and rate limiting |
+| Chat | SignalR rooms, join/leave events, messages, history, and mentions |
+| Persistence | EF Core migrations and SQL Server |
+| Reliability | Azure SQL retries and automatic SignalR reconnection |
+| Caching | Selectable memory or Redis cache with database fallback |
+| AI | Optional Ollama smart-reply suggestions for local development |
+| Documentation | OpenAPI and Scalar in Development |
+| Observability | Serilog, correlation IDs, OpenTelemetry, and health checks |
+| Testing | Unit tests and SQL Server Testcontainers integration tests |
+| Delivery | Docker, Compose, GitHub Actions, Bicep examples, and Azure |
 
-### The Problem
+## Architecture in plain language
 
-| Issue | Why It's a Problem |
-|:---|:---|
-| **Complex deployment** | Matrix/Element require extensive setup |
-| **Expensive** | Slack charges $12+/user/month |
-| **No AI integration** | Most chat apps lack smart replies |
-| **Monolithic** | Hard to customize or extend |
-| **Poor real-time implementation** | Many solutions use polling instead of WebSockets |
-| **Privacy concerns** | Cloud-based AI sends data to third parties |
-
-### QuickChat's Solution
-
-| Problem | QuickChat's Answer |
-|:---|:---|
-| Complex deployment | Three application projects, two test projects, and one API startup project |
-| Expensive | **Self-hosted and source-available**; add a license before redistribution |
-| No AI | **Built-in smart replies** with Ollama |
-| Monolithic | **Clean Architecture** - fully extendable |
-| Poor real-time | **SignalR WebSockets** with automatic reconnect |
-| Privacy concerns | **Local AI** - no data leaves your server |
-
-### Who Should Use QuickChat?
-
-| Audience | Use Case |
-|:---|:---|
-| **Developers** | Build AI-powered chat applications |
-| **Startups** | Launch MVP with minimal cost |
-| **Enterprises** | Internal communication with AI |
-| **Students** | Learn modern .NET architecture |
-| **AI Enthusiasts** | Experiment with LLM integration |
-| **Contributors** | Help improve the source-visible project |
-
----
-
-## ✨ Features
-
-### Core Features
-
-| Feature | Description | Status |
-|:---|:---|:---|
-| **User Authentication** | Secure JWT-based authentication with ASP.NET Core Identity | ✅ |
-| **User Registration & Login** | Complete user management system | ✅ |
-| **Real-time Messaging** | SignalR-powered instant messaging with WebSockets | ✅ |
-| **Chat Rooms** | Join numeric SignalR rooms; Room 1 is created on first use | ✅ |
-| **Message History** | Paginated message history with metadata | ✅ |
-| **Online/Offline Status** | Real-time user presence tracking | ✅ |
-| **@Mentions** | User notifications when mentioned | ✅ |
-| **Room Auto-Creation** | Default room created on first use | ✅ |
-| **Room Management** | Create, list, view, join, and leave rooms | ✅ |
-| **Redis Cache Infrastructure** | Redis client and cache service are present, but application features do not consume the cache yet | 🚧 |
-| **SQL Performance Indexes** | A migration defines indexes for message-history and membership query patterns; benchmark validation is still pending | 🚧 |
-| **Rate Limiting** | Fixed-window request limits by client IP | ✅ |
-| **Security Headers** | Dedicated response-security headers are not wired into the middleware pipeline yet | 🚧 |
-
-### AI-Powered Features
-
-| Feature | Description | Status |
-|:---|:---|:---|
-| **Smart Reply Suggestions** | AI-generated reply suggestions using local Ollama | ✅ |
-| **Context-Aware Responses** | Intelligent replies based on conversation context | ✅ |
-| **Local execution** | Ollama runs locally without a paid cloud API | ✅ |
-| **Privacy-First** | No data leaves your server - 100% private | ✅ |
-| **Local AI Provider** | Ollama using `llama3.2:3b` | ✅ |
-
-### Security Features
-
-| Feature | Description | Status |
-|:---|:---|:---|
-| **JWT Authentication** | Industry-standard token-based authentication | ✅ |
-| **Multiple Claim Support** | Handles both NameIdentifier and Sub claims | ✅ |
-| **Password Hashing** | Secure password storage with ASP.NET Core Identity | ✅ |
-| **Protected endpoints** | `[Authorize]` on chat, room, message, and AI operations | ✅ |
-| **Rate Limiting** | Global and AI endpoint fixed-window policies | ✅ |
-| **Security Headers** | Not currently implemented in the active middleware pipeline | 🚧 |
-| **Development CORS policy** | Permissive `AllowAll`; restrict before production | ⚠️ |
-
-### Developer Experience
-
-| Feature | Description | Status |
-|:---|:---|:---|
-| **Interactive API Docs** | Beautiful Scalar UI documentation | ✅ |
-| **OpenAPI Specification** | Auto-generated OpenAPI/Swagger documentation | ✅ |
-| **Comprehensive Testing** | Unit and integration tests | ✅ |
-| **Application Logging** | `ILogger` console diagnostics | ✅ |
-| **Health endpoints** | Basic status and database-connectivity checks | ✅ |
-| **Debug Panel** | Built-in client-side debugging | ✅ |
-| **Separated Frontend** | Clean HTML, CSS, JS separation | ✅ |
-| **Development Secrets** | Database credentials and the JWT signing key are excluded from committed settings and supported through .NET User Secrets | ✅ |
-
----
-
-## 🏗️ Architecture Overview
-
-### High-Level Architecture
+The browser uses normal HTTP for registration, login, and API requests. It uses a persistent SignalR connection to receive chat messages immediately. SQL Server is the source of truth. A cache can accelerate reads, but clearing it never deletes chat data.
 
 ```mermaid
-%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
-graph TB
-    subgraph Client["CLIENTS"]
-        A["<b>Browser chat client</b><br/>HTML · CSS · JavaScript"]
-        B["<b>API tools</b><br/>Scalar · curl · Postman"]
-    end
+%%{init: {"theme":"base","themeVariables":{"background":"transparent","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","secondaryTextColor":"#f8fafc","secondaryBorderColor":"#c084fc","tertiaryColor":"#183c2a","tertiaryTextColor":"#f8fafc","tertiaryBorderColor":"#4ade80","lineColor":"#94a3b8","textColor":"#f8fafc","mainBkg":"#1e293b","nodeBorder":"#60a5fa","clusterBkg":"#111827","clusterBorder":"#64748b","titleColor":"#f8fafc","edgeLabelBackground":"#334155","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#64748b","signalTextColor":"#e2e8f0","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#60a5fa","labelTextColor":"#f8fafc","loopTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7","activationBkgColor":"#164e63","activationBorderColor":"#22d3ee","relationColor":"#94a3b8","relationLabelBackground":"#334155","relationLabelColor":"#f8fafc"}}}%%
+flowchart LR
+    Browser[Browser client] -->|Register/Login over HTTP| API[ASP.NET Core API]
+    Browser <-->|Real-time WebSocket| Hub[SignalR ChatHub]
+    API --> Identity[Identity + JWT]
+    API --> Services[Application services]
+    Hub --> Services
+    Services --> Cache{Memory or Redis}
+    Services --> Database[(SQL Server)]
+    API -. optional .-> Ollama[Local Ollama]
 
-    subgraph Api["ASP.NET CORE API"]
-        C["<b>REST controllers</b><br/>Auth · AI · Rooms · Messages · Health"]
-        D["<b>ChatHub</b><br/>SignalR rooms · messages · mentions"]
-        E["<b>JWT + Identity</b><br/>Authentication and users"]
-    end
-
-    subgraph Services["APPLICATION SERVICES"]
-        F["<b>EF Core</b><br/>Identity and chat persistence"]
-        G["<b>Ollama service</b><br/>Smart-reply generation"]
-        H["<b>Redis Cache</b><br/>registered infrastructure; not yet consumed"]
-        I["<b>Rate Limiting</b><br/>API protection"]
-    end
-
-    subgraph Data["EXTERNAL DEPENDENCIES"]
-        J[("<b>SQL Server</b><br/>Users · rooms · messages")]
-        K["<b>Ollama</b><br/>llama3.2:3b"]
-        L["<b>Redis</b><br/>configured cache backend"]
-    end
-
-    A -->|WebSocket| D
-    A -->|HTTP + JWT| C
-    B -->|HTTP + JWT| C
-    C --> E
-    D --> E
-    C --> F
-    D --> F
-    C --> G
-    C --> I
-    F --> J
-    G --> K
-    H -.->|configured backend| L
-
-    classDef client fill:#19324d,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
+    classDef client fill:#164e63,stroke:#22d3ee,stroke-width:2px,color:#f8fafc
     classDef gateway fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
-    classDef services fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
+    classDef service fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
     classDef data fill:#4a2b12,stroke:#fb923c,stroke-width:2px,color:#f8fafc
-
-    class A,B client
-    class C,D,E gateway
-    class F,G,H,I services
-    class J,K,L data
+    classDef optional fill:#3f3f46,stroke:#facc15,stroke-width:2px,color:#fefce8
+    class Browser client
+    class API,Hub gateway
+    class Identity,Services service
+    class Cache,Database data
+    class Ollama optional
 ```
 
-### SignalR Real-Time Architecture
+### Message flow
 
 ```mermaid
-%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
-graph TD
-    subgraph Clients["CONNECTED CLIENTS"]
-        direction LR
-        C1["<b>Alice</b><br/>connection A"]
-        C2["<b>Bob</b><br/>connection B"]
-    end
-
-    subgraph Hub["SIGNALR HUB"]
-        direction LR
-        H1["<b>Connect</b><br/>resolve authenticated user"]
-        H2["<b>JoinRoom</b><br/>add connection to group"]
-        H3["<b>SendMessage</b><br/>validate · save · broadcast"]
-    end
-
-    subgraph Runtime["ROOM DELIVERY"]
-        G1["<b>room-1 group</b><br/>active connections"]
-        N1["<b>OthersInGroup</b><br/>deliver to other members"]
-    end
-
-    subgraph Storage["PERSISTENCE"]
-        S1[("<b>UserRooms</b><br/>membership")]
-        S2[("<b>Messages</b><br/>history")]
-    end
-
-    C1 --> H1
-    C2 --> H1
-    H1 --> H2
-    H2 --> G1
-    H2 --> S1
-    C1 -->|message| H3
-    H3 --> S2
-    H3 --> N1
-    N1 --> C2
-
-    style Clients fill:#19324d,stroke:#38bdf8,stroke-width:2px,color:#f8fafc
-    style Hub fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
-    style Runtime fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
-    style Storage fill:#4a2b12,stroke:#fb923c,stroke-width:2px,color:#f8fafc
-```
-
-### Real-Time Message Flow
-
-```mermaid
-%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
+%%{init: {"theme":"base","themeVariables":{"background":"transparent","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","secondaryTextColor":"#f8fafc","secondaryBorderColor":"#c084fc","tertiaryColor":"#183c2a","tertiaryTextColor":"#f8fafc","tertiaryBorderColor":"#4ade80","lineColor":"#94a3b8","textColor":"#f8fafc","mainBkg":"#1e293b","nodeBorder":"#60a5fa","clusterBkg":"#111827","clusterBorder":"#64748b","titleColor":"#f8fafc","edgeLabelBackground":"#334155","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#64748b","signalTextColor":"#e2e8f0","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#60a5fa","labelTextColor":"#f8fafc","loopTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7","activationBkgColor":"#164e63","activationBorderColor":"#22d3ee","relationColor":"#94a3b8","relationLabelBackground":"#334155","relationLabelColor":"#f8fafc"}}}%%
 sequenceDiagram
-    autonumber
-    participant UserA as 👤 User A<br/>(Alice)
-    participant Hub as ⚡ ChatHub<br/>(SignalR)
-    participant DB as 💾 SQL Server
-    participant UserB as 👤 User B<br/>(Bob)
-
-    UserA->>Hub: SendMessage(roomId, "Hello @Bob!")
-    activate Hub
-
-    Hub->>Hub: Validate User (JWT Claim)
-    Hub->>Hub: Validate Room Membership
-    Hub->>DB: Save Message
-    activate DB
-    DB-->>Hub: Message Saved
-    deactivate DB
-
-    Hub->>UserB: ReceiveMessage("Hello @Bob!")
-    Note over UserB: 💬 Message appears<br/>instantly
-
-    Hub->>UserA: Return messageData
-    Note over UserA: 📤 Sender sees<br/>their own message
-
-    Hub->>Hub: Process @Bob mention
-    Hub->>UserB: Mentioned("Alice", "Hello @Bob!")
-    Note over UserB: 🔔 You were mentioned<br/>by Alice
-
-    deactivate Hub
+    participant A as Alice
+    participant H as SignalR ChatHub
+    participant D as SQL Server
+    participant B as Bob
+    A->>H: SendMessage(roomId, text)
+    H->>H: Validate JWT and membership
+    H->>D: Save message
+    D-->>H: Saved
+    H-->>B: ReceiveMessage(message)
+    H-->>A: Return saved message
 ```
 
+## Detailed system architecture
 
-### Request Flow
+The simple diagram above shows the main idea. The following diagrams describe the internal boundaries and runtime behavior in more detail.
 
-```mermaid
-%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
-sequenceDiagram
-    autonumber
-    participant Client as 🌐 Client
-    participant API as 🚀 QuickChat API
-    participant Service as ⚙️ Controller / Hub
-    participant DB as 💾 Database
-
-    Client->>API: HTTP Request
-    activate API
-    API->>API: Validate JWT
-    alt Token Valid
-        API->>Service: Process Request
-        activate Service
-        Service->>DB: Query/Update Data
-        activate DB
-        DB-->>Service: Return Data
-        deactivate DB
-        Service-->>API: Return Result
-        deactivate Service
-        API-->>Client: ✅ JSON Response
-    else Token Invalid
-        API-->>Client: ❌ 401 Unauthorized
-    end
-    deactivate API
-```
-
-### CI/CD Pipeline
+### Layered application architecture
 
 ```mermaid
-%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
-flowchart TD
-    A["<b>Push or pull request</b><br/>main · develop"]
-    B["<b>GitHub Actions</b><br/>Ubuntu runner + SQL Server 2022"]
-    C["<b>Restore and build</b><br/>dotnet restore · dotnet build"]
-    D["<b>Unit tests</b><br/>QuickChat.Tests.Unit"]
-    E["<b>Integration tests</b><br/>QuickChat.Tests.Integration"]
-
-    A --> B --> C
-    C --> D
-    C --> E
-
-    style A fill:#19324d,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
-    style B fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
-    style C fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
-    style D fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
-    style E fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
-```
-
-The workflow restores and builds the solution, runs unit tests, and runs integration tests against an ephemeral SQL Server service. Container-image automation will be added with the Dockerfile in a later phase.
-
-
----
-
-## 🛠️ Technology Stack
-
-```mermaid
-%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
-graph TD
-    subgraph Frontend["BROWSER CLIENT"]
-        HTML["<b>HTML + CSS</b><br/>vanilla JavaScript"]
-        SignalRClient["<b>SignalR client</b><br/>WebSocket transport"]
+%%{init: {"theme":"base","themeVariables":{"background":"transparent","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","secondaryTextColor":"#f8fafc","secondaryBorderColor":"#c084fc","tertiaryColor":"#183c2a","tertiaryTextColor":"#f8fafc","tertiaryBorderColor":"#4ade80","lineColor":"#94a3b8","textColor":"#f8fafc","mainBkg":"#1e293b","nodeBorder":"#60a5fa","clusterBkg":"#111827","clusterBorder":"#64748b","titleColor":"#f8fafc","edgeLabelBackground":"#334155","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#64748b","signalTextColor":"#e2e8f0","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#60a5fa","labelTextColor":"#f8fafc","loopTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7","activationBkgColor":"#164e63","activationBorderColor":"#22d3ee","relationColor":"#94a3b8","relationLabelBackground":"#334155","relationLabelColor":"#f8fafc"}}}%%
+flowchart TB
+    subgraph Clients[Client layer]
+        Web[Browser chat UI]
+        Tools[Scalar / curl / API client]
     end
 
-    subgraph Backend["BACKEND"]
-        DotNet["<b>.NET 10</b><br/>ASP.NET Core Web API"]
-        SignalR["<b>SignalR</b><br/>real-time hub"]
-        Identity["<b>Identity + JWT</b><br/>users and authentication"]
-        RateLimiting["<b>Rate Limiting</b><br/>API protection"]
+    subgraph Api[QuickChat.Api]
+        Static[Static files]
+        Controllers[REST controllers]
+        Hub[SignalR ChatHub]
+        Middleware[Exception handling / correlation ID / rate limits]
+        Auth[Identity and JWT configuration]
+        Health[Health endpoints]
     end
 
-    subgraph Database["DATA"]
-        EF["<b>EF Core 10</b><br/>SQL Server provider"]
-        SQL["<b>SQL Server</b><br/>persistent storage"]
-        Redis["<b>Redis</b><br/>configured; not used by application features yet"]
+    subgraph Core[QuickChat.Core]
+        Entities[Domain entities]
+        DTOs[DTOs and paged results]
+        Interfaces[Service interfaces]
     end
 
-    subgraph AI["AI"]
-        Ollama["<b>Ollama</b><br/>llama3.2:3b"]
+    subgraph Infrastructure[QuickChat.Infrastructure]
+        EF[EF Core AppDbContext]
+        MessageService[Cached message service]
+        Memory[Memory cache implementation]
+        RedisService[Redis cache implementation]
+        AIService[Ollama AI service]
+        Migrations[Database migrations]
     end
 
-    subgraph DevOps["TEST AND AUTOMATION"]
-        Tests["<b>xUnit</b><br/>unit + integration tests"]
-        GitHub["<b>GitHub Actions</b><br/>build and test"]
+    subgraph External[External systems]
+        SQL[(SQL Server / Azure SQL)]
+        Redis[(Redis)]
+        Ollama[Ollama model server]
     end
 
-    HTML --> SignalRClient --> SignalR
-    HTML --> DotNet
-    DotNet --> SignalR
-    DotNet --> Identity
-    DotNet --> RateLimiting
-    DotNet --> EF
+    Web --> Static
+    Web --> Controllers
+    Web <--> Hub
+    Tools --> Controllers
+    Middleware --> Controllers
+    Middleware --> Hub
+    Controllers --> Auth
+    Hub --> Auth
+    Controllers --> Interfaces
+    Hub --> Interfaces
+    Entities --> EF
+    Interfaces --> MessageService
+    MessageService --> EF
+    MessageService --> Memory
+    MessageService --> RedisService
+    Controllers --> AIService
+    EF --> Migrations
     EF --> SQL
-    DotNet --> Ollama
-    GitHub --> Tests
+    RedisService --> Redis
+    AIService --> Ollama
+    Health --> SQL
+    Health -. when configured .-> Redis
+    Health -. when enabled .-> Ollama
 
-    classDef frontend fill:#19324d,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
-    classDef backend fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
-    classDef database fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
-    classDef ai fill:#4a2b12,stroke:#fb923c,stroke-width:2px,color:#f8fafc
-    classDef devops fill:#4a1d2b,stroke:#fb7185,stroke-width:2px,color:#f8fafc
-
-    class HTML,SignalRClient frontend
-    class DotNet,SignalR,Identity,RateLimiting backend
-    class SQL,EF,Redis database
-    class Ollama ai
-    class Tests,GitHub devops
+    classDef client fill:#164e63,stroke:#22d3ee,stroke-width:2px,color:#f8fafc
+    classDef api fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
+    classDef core fill:#172554,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
+    classDef infrastructure fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
+    classDef external fill:#4a2b12,stroke:#fb923c,stroke-width:2px,color:#f8fafc
+    class Web,Tools client
+    class Static,Controllers,Hub,Middleware,Auth,Health api
+    class Entities,DTOs,Interfaces core
+    class EF,MessageService,Memory,RedisService,AIService,Migrations infrastructure
+    class SQL,Redis,Ollama external
 ```
 
-### Key Package Versions
+The arrows show runtime collaboration. The project references still point inward: API and Infrastructure can use Core, while Core does not know about ASP.NET Core, EF Core, Redis, or Ollama.
 
-| Component | Version in this repository |
-|:---|:---|
-| .NET target framework | `net10.0` |
-| ASP.NET Core / EF Core packages | `10.0.9` |
-| Scalar.AspNetCore | `2.16.11` |
-| xUnit | `2.9.x` |
-| Testcontainers.MsSql | `4.13.0` |
-| Microsoft.Extensions.Caching.StackExchangeRedis | `10.0.11` |
-
----
-
-## ⚡ Performance Metrics
-
-### Load-Test Profile
-
-The repository includes [`performance-tests/load-test.js`](performance-tests/load-test.js). It defines a k6 workload and acceptance thresholds; it does **not** contain committed benchmark results.
+### Authentication and connection flow
 
 ```mermaid
-%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
+%%{init: {"theme":"base","themeVariables":{"background":"transparent","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","secondaryTextColor":"#f8fafc","secondaryBorderColor":"#c084fc","tertiaryColor":"#183c2a","tertiaryTextColor":"#f8fafc","tertiaryBorderColor":"#4ade80","lineColor":"#94a3b8","textColor":"#f8fafc","mainBkg":"#1e293b","nodeBorder":"#60a5fa","clusterBkg":"#111827","clusterBorder":"#64748b","titleColor":"#f8fafc","edgeLabelBackground":"#334155","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#64748b","signalTextColor":"#e2e8f0","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#60a5fa","labelTextColor":"#f8fafc","loopTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7","activationBkgColor":"#164e63","activationBorderColor":"#22d3ee","relationColor":"#94a3b8","relationLabelBackground":"#334155","relationLabelColor":"#f8fafc"}}}%%
+sequenceDiagram
+    autonumber
+    actor User
+    participant UI as Browser UI
+    participant Auth as AuthController
+    participant Identity as ASP.NET Identity
+    participant DB as SQL Server
+    participant Hub as SignalR ChatHub
+
+    alt New visitor
+        User->>UI: Complete registration form
+        UI->>Auth: POST /api/Auth/register
+        Auth->>Identity: CreateAsync(user, password)
+        Identity->>DB: Store user and password hash
+        DB-->>Identity: User created
+        Identity-->>Auth: Success
+        Auth-->>UI: Registration successful
+    end
+
+    UI->>Auth: POST /api/Auth/login
+    Auth->>Identity: Find user and verify password
+    Identity->>DB: Read Identity records
+    DB-->>Identity: User and password hash
+    Identity-->>Auth: Valid credentials
+    Auth-->>UI: Signed JWT
+    UI->>UI: Store JWT in sessionStorage
+    UI->>Hub: Negotiate/connect with JWT
+    Hub->>Hub: Validate signature, issuer, audience, and expiry
+    Hub-->>UI: Authenticated SignalR connection
+```
+
+Passwords are never stored directly. Identity stores a salted password hash. The JWT is short-lived proof that login succeeded; it is not the user's password.
+
+### Room join and message delivery
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"transparent","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","secondaryTextColor":"#f8fafc","secondaryBorderColor":"#c084fc","tertiaryColor":"#183c2a","tertiaryTextColor":"#f8fafc","tertiaryBorderColor":"#4ade80","lineColor":"#94a3b8","textColor":"#f8fafc","mainBkg":"#1e293b","nodeBorder":"#60a5fa","clusterBkg":"#111827","clusterBorder":"#64748b","titleColor":"#f8fafc","edgeLabelBackground":"#334155","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#64748b","signalTextColor":"#e2e8f0","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#60a5fa","labelTextColor":"#f8fafc","loopTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7","activationBkgColor":"#164e63","activationBorderColor":"#22d3ee","relationColor":"#94a3b8","relationLabelBackground":"#334155","relationLabelColor":"#f8fafc"}}}%%
+sequenceDiagram
+    autonumber
+    participant A as Alice's browser
+    participant H as ChatHub
+    participant DB as SQL Server
+    participant C as Cache service
+    participant B as Bob's browser
+
+    A->>H: JoinRoom(1)
+    H->>DB: Verify Alice belongs to Room 1
+    DB-->>H: Membership valid
+    H->>H: Add connection to group room-1
+    H->>C: Request recent room history
+    alt Cache hit
+        C-->>H: Cached messages
+    else Cache miss or unavailable
+        C->>DB: Query indexed message history
+        DB-->>C: Messages
+        C-->>H: Messages
+    end
+    H-->>A: JoinedRoom + message history
+
+    A->>H: SendMessage(1, "Hello")
+    H->>DB: Validate membership and save message
+    DB-->>H: Saved message with ID and timestamp
+    H->>C: Invalidate Room 1 history version
+    H-->>B: ReceiveMessage(saved message)
+    H-->>A: Return saved message
+```
+
+Saving happens before broadcasting. This prevents clients from seeing a message that failed to persist.
+
+### Cache read and invalidation behavior
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"transparent","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","secondaryTextColor":"#f8fafc","secondaryBorderColor":"#c084fc","tertiaryColor":"#183c2a","tertiaryTextColor":"#f8fafc","tertiaryBorderColor":"#4ade80","lineColor":"#94a3b8","textColor":"#f8fafc","mainBkg":"#1e293b","nodeBorder":"#60a5fa","clusterBkg":"#111827","clusterBorder":"#64748b","titleColor":"#f8fafc","edgeLabelBackground":"#334155","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#64748b","signalTextColor":"#e2e8f0","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#60a5fa","labelTextColor":"#f8fafc","loopTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7","activationBkgColor":"#164e63","activationBorderColor":"#22d3ee","relationColor":"#94a3b8","relationLabelBackground":"#334155","relationLabelColor":"#f8fafc"}}}%%
 flowchart TD
-    A["<b>Ramp up</b><br/>10 virtual users · 30 seconds"]
-    B["<b>Sustain</b><br/>20 virtual users · 1 minute"]
-    C["<b>Peak</b><br/>50 virtual users · 1 minute"]
-    D["<b>Ramp down</b><br/>0 virtual users · 30 seconds"]
-    E["<b>Acceptance thresholds</b><br/>p95 &lt; 500 ms · failures &lt; 1%"]
+    Request[Request room history] --> Provider{Configured provider}
+    Provider -->|Memory| MemoryCache[Process memory]
+    Provider -->|Redis| RedisCache[Redis cache]
+    MemoryCache --> Lookup{Versioned key exists?}
+    RedisCache --> Lookup
+    Lookup -->|Yes| ReturnCached[Return cached DTO page]
+    Lookup -->|No| Query[(Query SQL Server)]
+    Query --> Store[Store result under current room version]
+    Store --> ReturnFresh[Return fresh DTO page]
 
-    A --> B --> C --> D --> E
+    NewMessage[New message saved] --> Increment[Increment room cache version]
+    Increment --> NewKey[Future reads use a new key]
+    RedisFailure[Redis unavailable] --> Query
 
-    style A fill:#19324d,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
-    style B fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
-    style C fill:#4a3808,stroke:#fbbf24,stroke-width:2px,color:#f8fafc
-    style D fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
-    style E fill:#4a2b12,stroke:#fb923c,stroke-width:2px,color:#f8fafc
+    classDef request fill:#164e63,stroke:#22d3ee,stroke-width:2px,color:#f8fafc
+    classDef decision fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
+    classDef cache fill:#172554,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
+    classDef database fill:#4a2b12,stroke:#fb923c,stroke-width:2px,color:#f8fafc
+    classDef success fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
+    classDef warning fill:#422006,stroke:#fbbf24,stroke-width:2px,color:#fef3c7
+    class Request,NewMessage request
+    class Provider,Lookup decision
+    class MemoryCache,RedisCache,Store,Increment,NewKey cache
+    class Query database
+    class ReturnCached,ReturnFresh success
+    class RedisFailure warning
 ```
 
-### Performance Optimization Techniques
+QuickChat does not scan Redis using wildcard `KEYS`. A room version changes after a write, making old entries unreachable and allowing them to expire normally. When Redis fails, SQL remains available as the source of truth.
 
-| Technique | Implementation | Impact |
-|:---|:---|:---|
-| **Asynchronous I/O** | EF Core, SignalR, and Ollama calls use async APIs | Avoids blocking request threads |
-| **Connection pooling** | SQL Server provider defaults | Reuses database connections |
-| **JSON serialization** | ASP.NET Core defaults and `System.Text.Json` | Built-in JSON handling |
-| **Targeted broadcast** | `Clients.OthersInGroup` | Avoids echoing a group event to the sender |
-| **Redis caching infrastructure** | Distributed cache and an `ICacheService` implementation are present, but no application feature currently consumes them | No measured application impact yet |
-| **SQL index migration** | Defines `(RoomId, SentAt)`, `(UserId, RoomId)`, and `(RoomId, UserId, SentAt)` indexes | Requires migration review and before/after measurements |
-| **Rate limiting** | Fixed-window global and AI endpoint limits | Bounds request volume; no uptime claim is implied |
+## Database architecture
 
-No benchmark results are committed. The README therefore does not claim percentage improvements from Redis or the new indexes.
+QuickChat uses one EF Core context for ASP.NET Identity tables and chat-domain tables. Integer user IDs allow Identity users to connect directly to rooms and messages.
 
----
-
-## 🎓 What You'll Learn
-
-### Learning Path
-
-| Module | Topics Covered | Hours |
-|:---|:---|:---|
-| **Module 1: Core .NET 10 API** | RESTful API design, Dependency Injection, Middleware | 8 hrs |
-| **Module 2: Authentication** | JWT, Multiple Claim Support, ASP.NET Core Identity | 6 hrs |
-| **Module 3: Real-time Communication** | SignalR, WebSockets, Groups, Broadcasting | 5 hrs |
-| **Module 4: AI Integration** | Local LLM integration, prompt design, Ollama | 4 hrs |
-| **Module 5: Database Design** | EF Core, SQL Server, Migrations, Indexing | 5 hrs |
-| **Module 6: Testing** | xUnit, Integration Tests, Mocking, Test Coverage | 4 hrs |
-| **Module 7: Automation** | GitHub Actions build and test workflow | 3 hrs |
-| **Module 8: Documentation** | OpenAPI, Scalar, README Writing | 3 hrs |
-| **Module 9: Production Readiness** | Rate limiting plus planned caching and security hardening | 3 hrs |
-
-The time required depends on your .NET, SQL Server, SignalR, and Ollama experience.
-
-### Skill Progression
+### Chat-domain entity relationship diagram
 
 ```mermaid
-%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
-graph LR
-    A["👶 Beginner"] --> B["📘 Basic .NET"]
-    B --> C["🚀 QuickChat"]
-    C --> D["🧠 Advanced .NET + AI"]
-    D --> E["👨‍💻 Expert/Architect"]
-
-    style A fill:#4a1d2b,stroke:#fb7185,stroke-width:2px,color:#f8fafc
-    style B fill:#4a3808,stroke:#fbbf24,stroke-width:2px,color:#f8fafc
-    style C fill:#1e3a5f,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
-    style D fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
-    style E fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
-```
-
-### Skills You'll Master
-
-| Skill Category | Specific Skills |
-|:---|:---|
-| **Backend Development** | ASP.NET Core controllers, dependency injection, layered projects |
-| **Real-time Systems** | WebSockets, SignalR, Event-driven Design |
-| **Security** | JWT Authentication, Multiple Claim Resolution, Identity |
-| **AI/ML Integration** | LLM APIs, Prompt Engineering |
-| **Database** | ORM, SQL, Performance Tuning, Caching |
-| **Testing** | Unit, Integration, Mocking |
-| **Automation** | GitHub Actions build and test workflow |
-| **Production Readiness** | Implemented rate limiting; caching, security headers, deployment, and observability remain in progress |
-
----
-
-## 🗄️ Database Schema
-
-### Identity tables
-
-```mermaid
-%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
+%%{init: {"theme":"base","themeVariables":{"background":"transparent","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","secondaryTextColor":"#f8fafc","secondaryBorderColor":"#c084fc","tertiaryColor":"#183c2a","tertiaryTextColor":"#f8fafc","tertiaryBorderColor":"#4ade80","lineColor":"#94a3b8","textColor":"#f8fafc","mainBkg":"#1e293b","nodeBorder":"#60a5fa","clusterBkg":"#111827","clusterBorder":"#64748b","titleColor":"#f8fafc","edgeLabelBackground":"#334155","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#64748b","signalTextColor":"#e2e8f0","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#60a5fa","labelTextColor":"#f8fafc","loopTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7","activationBkgColor":"#164e63","activationBorderColor":"#22d3ee","relationColor":"#94a3b8","relationLabelBackground":"#334155","relationLabelColor":"#f8fafc"}}}%%
 erDiagram
-    AspNetUsers {
+    USER ||--o{ MESSAGE : sends
+    USER ||--o{ USER_ROOM : joins
+    USER ||--o{ ROOM : creates
+    ROOM ||--o{ MESSAGE : contains
+    ROOM ||--o{ USER_ROOM : has_members
+
+    USER {
         int Id PK
         string UserName
         string Email
         string DisplayName
+        string ProfilePictureUrl
         datetime CreatedAt
-        bit IsOnline
+        datetime LastActiveAt
+        bool IsOnline
     }
 
-    AspNetRoles {
-        int Id PK
-        string Name
-        string NormalizedName
-    }
-
-    AspNetUserRoles {
-        int UserId PK
-        int RoleId PK
-    }
-
-    AspNetUsers ||--o{ AspNetUserRoles : "has"
-    AspNetRoles ||--o{ AspNetUserRoles : "has"
-```
-
-### Chat-domain tables
-
-```mermaid
-%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
-erDiagram
-    AspNetUsers {
-        int Id PK
-        string UserName
-        string DisplayName
-    }
-
-    Rooms {
+    ROOM {
         int Id PK
         string Name
         string Description
         datetime CreatedAt
         int CreatedByUserId FK
-        bit IsPrivate
+        bool IsPrivate
     }
 
-    Messages {
+    MESSAGE {
         int Id PK
         string Content
         datetime SentAt
+        bool IsDeleted
         int UserId FK
         int RoomId FK
-        bit IsDeleted
     }
 
-    UserRooms {
-        int UserId PK
-        int RoomId PK
+    USER_ROOM {
+        int UserId PK,FK
+        int RoomId PK,FK
         datetime JoinedAt
         datetime LastReadAt
     }
-
-    AspNetUsers ||--o{ Rooms : "creates"
-    AspNetUsers ||--o{ UserRooms : "joins"
-    Rooms ||--o{ UserRooms : "has members"
-    AspNetUsers ||--o{ Messages : "sends"
-    Rooms ||--o{ Messages : "contains"
 ```
 
-### Table Descriptions
+`UserRoom` uses `(UserId, RoomId)` as a composite primary key. This naturally prevents the same user from joining the same room twice.
 
-| Table | Purpose | Key Fields |
-|:---|:---|:---|
-| **AspNetUsers** | User accounts | Id, UserName, Email, DisplayName, CreatedAt |
-| **AspNetRoles** | User roles | Id, Name, NormalizedName |
-| **AspNetUserRoles** | User-Role mapping | UserId, RoleId |
-| **Rooms** | Chat rooms | Id, Name, CreatedByUserId, IsPrivate |
-| **Messages** | Chat messages | Id, Content, SentAt, UserId, RoomId |
-| **UserRooms** | User-Room membership | UserId, RoomId, JoinedAt, LastReadAt |
+### Identity support tables
+
+ASP.NET Core Identity creates additional tables for authentication and authorization:
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"transparent","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","secondaryTextColor":"#f8fafc","secondaryBorderColor":"#c084fc","tertiaryColor":"#183c2a","tertiaryTextColor":"#f8fafc","tertiaryBorderColor":"#4ade80","lineColor":"#94a3b8","textColor":"#f8fafc","mainBkg":"#1e293b","nodeBorder":"#60a5fa","clusterBkg":"#111827","clusterBorder":"#64748b","titleColor":"#f8fafc","edgeLabelBackground":"#334155","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#64748b","signalTextColor":"#e2e8f0","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#60a5fa","labelTextColor":"#f8fafc","loopTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7","activationBkgColor":"#164e63","activationBorderColor":"#22d3ee","relationColor":"#94a3b8","relationLabelBackground":"#334155","relationLabelColor":"#f8fafc"}}}%%
+erDiagram
+    ASP_NET_USERS ||--o{ ASP_NET_USER_CLAIMS : has
+    ASP_NET_USERS ||--o{ ASP_NET_USER_LOGINS : has
+    ASP_NET_USERS ||--o{ ASP_NET_USER_TOKENS : has
+    ASP_NET_USERS ||--o{ ASP_NET_USER_ROLES : assigned
+    ASP_NET_ROLES ||--o{ ASP_NET_USER_ROLES : contains
+    ASP_NET_ROLES ||--o{ ASP_NET_ROLE_CLAIMS : has
+
+    ASP_NET_USERS {
+        int Id PK
+        string UserName
+        string NormalizedUserName
+        string Email
+        string PasswordHash
+        string SecurityStamp
+        string DisplayName
+    }
+    ASP_NET_ROLES {
+        int Id PK
+        string Name
+        string NormalizedName
+        string Description
+    }
+    ASP_NET_USER_ROLES {
+        int UserId PK,FK
+        int RoleId PK,FK
+    }
+    ASP_NET_USER_CLAIMS {
+        int Id PK
+        int UserId FK
+        string ClaimType
+        string ClaimValue
+    }
+    ASP_NET_ROLE_CLAIMS {
+        int Id PK
+        int RoleId FK
+        string ClaimType
+        string ClaimValue
+    }
+    ASP_NET_USER_LOGINS {
+        string LoginProvider PK
+        string ProviderKey PK
+        int UserId FK
+    }
+    ASP_NET_USER_TOKENS {
+        int UserId PK,FK
+        string LoginProvider PK
+        string Name PK
+        string Value
+    }
+```
+
+Identity table names are shown conceptually; SQL Server uses names such as `AspNetUsers`, `AspNetRoles`, and `AspNetUserRoles`.
+
+### Important database rules and indexes
+
+| Rule/index | Reason |
+|---|---|
+| `UserRoom(UserId, RoomId)` composite key | Prevent duplicate membership and support membership lookup |
+| `Message(RoomId, SentAt DESC)` | Load recent room history efficiently |
+| `Message(RoomId, UserId, SentAt)` | Support room/user message query patterns |
+| Restrict deleting users referenced by messages | Preserve message ownership and history |
+| Cascade room deletion to messages and memberships | Remove dependent room data consistently |
+| `IsDeleted` on messages | Supports soft deletion without losing the database record |
+
+Reference: [AppDbContext.cs](QuickChat.Infrastructure/Data/AppDbContext.cs) and [EF migrations](QuickChat.Infrastructure/Migrations).
+
+### Local and Azure deployment topology
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"transparent","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","secondaryTextColor":"#f8fafc","secondaryBorderColor":"#c084fc","tertiaryColor":"#183c2a","tertiaryTextColor":"#f8fafc","tertiaryBorderColor":"#4ade80","lineColor":"#94a3b8","textColor":"#f8fafc","mainBkg":"#1e293b","nodeBorder":"#60a5fa","clusterBkg":"#111827","clusterBorder":"#64748b","titleColor":"#f8fafc","edgeLabelBackground":"#334155","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#64748b","signalTextColor":"#e2e8f0","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#60a5fa","labelTextColor":"#f8fafc","loopTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7","activationBkgColor":"#164e63","activationBorderColor":"#22d3ee","relationColor":"#94a3b8","relationLabelBackground":"#334155","relationLabelColor":"#f8fafc"}}}%%
+flowchart LR
+    subgraph Local[Local development]
+        LocalBrowser[Browser]
+        LocalApi[.NET API or API container]
+        LocalSql[(SQL Server container)]
+        LocalRedis[(Redis container)]
+        LocalOllama[Ollama + llama3.2:3b]
+        LocalBrowser <--> LocalApi
+        LocalApi --> LocalSql
+        LocalApi --> LocalRedis
+        LocalApi --> LocalOllama
+    end
+
+    subgraph Azure[Free CV demo]
+        PublicBrowser[Public browser]
+        F1[Azure App Service F1]
+        AzureSql[(Azure SQL free offer)]
+        MemoryCache[In-process memory cache]
+        PublicBrowser <-->|HTTPS + WebSocket| F1
+        F1 --> AzureSql
+        F1 --> MemoryCache
+    end
+
+    GitHub[GitHub repository] -->|local publish + ZIP deploy| F1
+
+    classDef local fill:#164e63,stroke:#22d3ee,stroke-width:2px,color:#f8fafc
+    classDef azure fill:#172554,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
+    classDef data fill:#4a2b12,stroke:#fb923c,stroke-width:2px,color:#f8fafc
+    classDef cache fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
+    classDef source fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
+    class LocalBrowser,LocalApi local
+    class PublicBrowser,F1 azure
+    class LocalSql,AzureSql data
+    class LocalRedis,MemoryCache cache
+    class LocalOllama,GitHub source
+```
+
+Redis and Ollama are intentionally absent from the free Azure topology. Redis would be a separate billed service, and the local Ollama model cannot be reached from Azure App Service.
+
+## Repository layout
+
+```text
+QuickChat/
+├── QuickChat.Api/                 API, SignalR, middleware, and browser UI
+├── QuickChat.Core/                Entities, DTOs, and interfaces
+├── QuickChat.Infrastructure/      EF Core, migrations, cache, and Ollama
+├── QuickChat.Tests.Unit/          Fast isolated tests
+├── QuickChat.Tests.Integration/   API tests with a SQL container
+├── docs/screenshots/              README images
+├── infrastructure/                Free Azure App Service deployment
+├── performance-tests/             k6 load-test definition
+├── Dockerfile
+├── docker-compose.yml
+└── QuickChat.slnx
+```
+
+Dependency direction:
+
+```text
+API → Infrastructure → Core
+API ─────────────────→ Core
+```
+
+`Core` does not depend on the web or database projects, keeping the domain independent from implementation details.
 
 ---
 
-## 📡 API Endpoints
+# Run the existing project
 
-### Complete Endpoint Reference
+## Prerequisites
 
-<details>
-<summary>Click to expand full API documentation</summary>
-
-#### Authentication
-
-| Method | Endpoint | Description | Auth | Request | Response |
-|:---|:---|:---|:---:|:---|:---|
-| `POST` | `/api/Auth/register` | Register new user | ❌ | `{ username, email, displayName, password }` | `{ message }` |
-| `POST` | `/api/Auth/login` | Login and get token | ❌ | `{ username, password }` | `{ token }` |
-
-#### Messages
-
-| Method | Endpoint | Description | Auth | Request | Response |
-|:---|:---|:---|:---:|:---|:---|
-| `GET` | `/api/Messages/room/{roomId}` | Get paginated message history | ✅ | `roomId` (path), `page`, `pageSize` (query) | `{ data, pagination }` |
-
-Message delivery is not an HTTP controller action. Authenticated clients connect to `/chathub` and invoke `SendMessage(roomId, content)`.
-
-| SignalR method | Purpose | Result |
-|:---|:---|:---|
-| `JoinRoom(roomId)` | Join the connection to a room group | `JoinedRoom` event |
-| `LeaveRoom(roomId)` | Leave the active room group | `LeftRoom` event |
-| `SendMessage(roomId, content)` | Persist and broadcast a message | Saved message object |
-
-#### Rooms
-
-| Method | Endpoint | Description | Auth | Request | Response |
-|:---|:---|:---|:---:|:---|:---|
-| `GET` | `/api/Rooms` | Get all rooms the user is a member of | ✅ | - | `[ { id, name, description, isPrivate, createdAt, memberCount, createdByUser } ]` |
-| `POST` | `/api/Rooms` | Create a new room | ✅ | `{ name, description, isPrivate }` | `{ id, name, description, isPrivate, createdAt, createdByUserId, memberCount }` |
-| `GET` | `/api/Rooms/{id}` | Get a specific room by ID | ✅ | `id` (path) | `{ id, name, description, isPrivate, createdAt, memberCount, createdByUser, isMember }` |
-| `POST` | `/api/Rooms/{roomId}/join` | Join a room | ✅ | `roomId` (path) | `{ message }` |
-| `POST` | `/api/Rooms/{roomId}/leave` | Leave a room | ✅ | `roomId` (path) | `{ message }` |
-
-#### AI
-
-| Method | Endpoint | Description | Auth | Request | Response |
-|:---|:---|:---|:---:|:---|:---|
-| `POST` | `/api/Ai/smartreply` | Get smart reply | ✅ | `{ message }` | `{ reply }` |
-
-#### Health
-
-| Method | Endpoint | Description | Auth | Request | Response |
-|:---|:---|:---|:---:|:---|:---|
-| `GET` | `/api/health` | Basic health check | ❌ | - | `{ status, timestamp, version }` |
-| `GET` | `/api/health/detailed` | Detailed health | ❌ | - | `{ status, timestamp, version, database }` |
-| `GET` | `/` | API info | ❌ | - | `{ name, version, documentation, endpoints }` |
-
-</details>
-
-### Example Requests
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [Docker](https://docs.docker.com/get-docker/) with Docker Compose
+- Git
+- Optional: [Ollama](https://ollama.com/) and [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/)
 
 ```bash
-# Register User
-curl -X POST http://localhost:5009/api/Auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"username":"alice","email":"alice@example.com","displayName":"Alice","password":"Password123!"}'
-
-# Login
-curl -X POST http://localhost:5009/api/Auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"alice","password":"Password123!"}'
-
-# Create a Room
-curl -X POST http://localhost:5009/api/Rooms \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_TOKEN" \
-  -d '{"name":"Gaming","description":"Video games discussion","isPrivate":false}'
-
-# Get All Rooms
-curl -X GET http://localhost:5009/api/Rooms \
-  -H "Authorization: Bearer YOUR_TOKEN"
-
-# Get Message History
-curl -X GET "http://localhost:5009/api/Messages/room/1?page=1&pageSize=10" \
-  -H "Authorization: Bearer YOUR_TOKEN"
-
-# Get Smart Reply
-curl -X POST http://localhost:5009/api/Ai/smartreply \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_TOKEN" \
-  -d '{"message":"Hello, how are you?"}'
+dotnet --version
+docker --version
+docker compose version
+git --version
 ```
 
----
+If `docker compose` is unavailable but `docker-compose` exists, use the legacy command instead.
 
-## 🤖 AI Integration
-
-### Smart Reply Flow
-
-```mermaid
-%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
-graph LR
-    A["👤 User sends message"] --> B["⚙️ API processes request"]
-    B --> C["🧠 AI Model generates response"]
-    C --> D["💡 User receives suggestion"]
-
-    style A fill:#19324d,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
-    style B fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
-    style C fill:#4a2b12,stroke:#fb923c,stroke-width:2px,color:#f8fafc
-    style D fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
-```
-
-### Current AI Configuration
-
-The current implementation uses one local provider:
-
-| Setting | Current value |
-|:---|:---|
-| Provider | Ollama |
-| Ollama URL | `http://localhost:11434/api/generate` |
-| Model | `llama3.2:3b` |
-| HTTP timeout | 30 seconds |
-| QuickChat route | `POST /api/ai/smartreply` (JWT required) |
-
-These values are currently defined in `OllamaAiService`; provider selection through configuration is not implemented yet.
-
----
-
-## 🔐 Security Features
-
-### JWT Claim Resolution
-
-QuickChat's authentication system is designed to handle **multiple JWT claim formats** for maximum compatibility:
-
-```mermaid
-%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
-graph TD
-    subgraph Claims["SUPPORTED CLAIM INPUTS"]
-        C1["<b>Numeric ID claims</b><br/>NameIdentifier · nameid · userId"]
-        C2["<b>Username claims</b><br/>sub · name · unique_name"]
-    end
-
-    subgraph Resolution["RESOLUTION"]
-        R1["Parse numeric database ID"]
-        R2["Query AspNetUsers<br/>by username"]
-    end
-
-    C1 --> R1
-    C2 --> R2
-    R1 --> Success["✅ User Authenticated"]
-    R2 --> Success
-
-    style Success fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
-    style Claims fill:#19324d,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
-    style Resolution fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
-```
-
-### Security Layers
-
-```mermaid
-%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":42,"rankSpacing":52,"curve":"basis","padding":18},"sequence":{"diagramMarginX":40,"diagramMarginY":24,"actorMargin":52,"messageMargin":32},"themeVariables":{"background":"#0f172a","mainBkg":"#172554","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","tertiaryColor":"#183c2a","lineColor":"#94a3b8","textColor":"#f8fafc","fontFamily":"Inter,Segoe UI,sans-serif","fontSize":"17px","clusterBkg":"#111827","clusterBorder":"#475569","edgeLabelBackground":"#0f172a","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#cbd5e1","signalTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7"}}}%%
-graph TD
-    subgraph Transport["🔒 Transport Security"]
-        T1["HTTPS redirection"]
-        T2["SignalR access token handling"]
-    end
-
-    subgraph Auth["🔑 Authentication"]
-        A1["JWT bearer validation"]
-        A2["Multiple user-claim formats"]
-        A3["ASP.NET Core Identity"]
-        A4["Identity password hashing"]
-    end
-
-    subgraph AuthZ["🔐 Authorization"]
-        Z1["Authorize protected controllers"]
-        Z2["Authorize protected ChatHub"]
-    end
-
-    subgraph Request["🛡️ Request Security"]
-        R1["Controller input checks"]
-        R2["Environment-specific CORS policy"]
-    end
-
-    subgraph Monitor["📊 Monitoring"]
-        M1["ILogger diagnostics"]
-        M2["Basic health endpoint"]
-        M3["Database health endpoint"]
-    end
-
-    Transport --> Auth --> AuthZ --> Request --> Monitor
-
-    classDef transport fill:#19324d,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
-    classDef auth fill:#3b2452,stroke:#c084fc,stroke-width:2px,color:#f8fafc
-    classDef authz fill:#183c2a,stroke:#4ade80,stroke-width:2px,color:#f8fafc
-    classDef request fill:#4a2b12,stroke:#fb923c,stroke-width:2px,color:#f8fafc
-    classDef monitor fill:#4a1d2b,stroke:#fb7185,stroke-width:2px,color:#f8fafc
-
-    class T1,T2 transport
-    class A1,A2,A3,A4 auth
-    class Z1,Z2 authz
-    class R1,R2 request
-    class M1,M2,M3 monitor
-```
-
----
-
-## 📋 Prerequisites
-
-### Required Software
-
-| Software | Version | Purpose | Install Link |
-|:---|:---|:---|:---|
-| .NET SDK | 10.0 | Build and run | [Download](https://dotnet.microsoft.com/download) |
-| SQL Server | 2022+ | Database | [Download](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) |
-| Ollama | Latest | AI model | [Download](https://ollama.com) |
-| Git | Latest | Version control | [Download](https://git-scm.com) |
-
-### Optional Tools
-
-| Tool | Purpose | Install Link |
-|:---|:---|:---|
-| Postman | API testing | [Download](https://postman.com) |
-| VS Code | Code editor | [Download](https://code.visualstudio.com) |
-| Visual Studio 2026 | Full IDE | [Download](https://visualstudio.microsoft.com) |
-| Redis | Current stable release | Cache backend for the in-progress caching integration | [Download](https://redis.io/downloads/) |
-
----
-
-## 🚀 Implementation Guide
-
-### Step 1: Clone Repository
+## Option A: Run everything with Docker Compose
 
 ```bash
 git clone https://github.com/kupiMZS/QuickChat.git
 cd QuickChat
 ```
 
-### Step 2: Restore Packages
+Create `.env` in the repository root:
 
-```bash
-dotnet restore
+```dotenv
+SQL_SA_PASSWORD=Choose-A-Strong-Local-Password1
+JWT_SECRET=replace-this-with-a-long-random-development-secret
+API_HOST_PORT=5009
+SQL_HOST_PORT=14330
+REDIS_HOST_PORT=6380
+OLLAMA_HOST_PORT=11435
 ```
 
-### Step 3: Configure Local Secrets
-
-The committed `appsettings.json` intentionally leaves the SQL Server connection strings and JWT signing key empty. Configure development values with .NET User Secrets:
+Generate a JWT secret with `openssl rand -base64 48`. Never commit `.env`.
 
 ```bash
-dotnet user-secrets set --project QuickChat.Api \
+docker compose up --build -d
+docker compose exec ollama ollama pull llama3.2:3b
+docker compose ps
+curl http://localhost:5009/health/live
+```
+
+Open:
+
+- Chat: <http://localhost:5009/index.html>
+- Scalar documentation: <http://localhost:5009/scalar>
+- Health: <http://localhost:5009/health>
+
+Stop without deleting persistent volumes:
+
+```bash
+docker compose down
+```
+
+## Option B: Run .NET locally and SQL in Docker
+
+```bash
+docker compose up -d sqlserver
+```
+
+Store secrets outside tracked files:
+
+```bash
+dotnet user-secrets set \
   "ConnectionStrings:DefaultConnection" \
-  "Server=localhost;Database=QuickChatDb;User Id=sa;Password=YourPassword;Trusted_Connection=false;Encrypt=false;TrustServerCertificate=true;"
+  "Server=localhost,14330;Database=QuickChatDb;User Id=sa;Password=YOUR_LOCAL_SQL_PASSWORD;Encrypt=false;TrustServerCertificate=true;" \
+  --project QuickChat.Api
 
-dotnet user-secrets set --project QuickChat.Api \
+dotnet user-secrets set \
   "JwtSettings:SecretKey" \
-  "ReplaceThisWithARandomSecretAtLeast32CharactersLong"
+  "YOUR_LONG_RANDOM_JWT_SECRET" \
+  --project QuickChat.Api
 ```
 
-Integration tests configure their own database connection through the test environment. Never commit real credentials or signing keys.
-
-### Step 4: Apply Migrations
+Start with the simplest configuration:
 
 ```bash
-# Install EF Core tools
-dotnet tool install --global dotnet-ef
-
-# Apply the migrations
-dotnet ef database update --project QuickChat.Infrastructure --startup-project QuickChat.Api
+ASPNETCORE_ENVIRONMENT=Development \
+CacheSettings__Provider=Memory \
+AiSettings__Enabled=false \
+dotnet run --project QuickChat.Api
 ```
 
-The `AddPerformanceIndexes` migration defines three additional indexes, but it has not yet been accompanied by committed before/after query plans or benchmark results. Review redundant indexes before treating this work as complete.
+EF Core applies migrations at startup. Open <http://localhost:5009/index.html> after the API begins listening.
 
-The application currently calls `Database.EnsureCreated()` at startup. For a migration-driven production workflow, replace that behavior with an explicit, tested migration strategy; `EnsureCreated()` is not a substitute for applying migrations.
+## Enable local AI suggestions
 
-### Step 5: Set Up AI
+Ollama generates optional reply suggestions. It never sends a message automatically.
 
 ```bash
-# Install Ollama
-curl -fsSL https://ollama.com/install.sh | sh
-
-# Pull the model
 ollama pull llama3.2:3b
+curl http://127.0.0.1:11434/api/tags
 
-# Start Ollama
-ollama serve
+ASPNETCORE_ENVIRONMENT=Development \
+CacheSettings__Provider=Memory \
+AiSettings__Enabled=true \
+AiSettings__BaseUrl=http://127.0.0.1:11434 \
+dotnet run --project QuickChat.Api
 ```
 
-### Step 6: Redis Status
+After another user sends a message, select **Suggest** to generate editable replies.
 
-The Redis client, `ICacheService`, and `CachedMessageService` are registered. Current controllers and `ChatHub` still query EF Core directly, and cache invalidation is not wired into message writes. Redis is therefore optional for the currently exposed application behavior and should not yet be presented as an active performance optimization.
-
----
-
-## 🏃 Running the Project
-
-### Development Mode
+## Tests
 
 ```bash
-# Navigate to API project
-cd QuickChat.Api
-
-# Run the application
-dotnet run
-
-# Access API documentation
-# Open http://localhost:5009/scalar
+dotnet test QuickChat.Tests.Unit/QuickChat.Tests.Unit.csproj
+dotnet test QuickChat.Tests.Integration/QuickChat.Tests.Integration.csproj
+dotnet test QuickChat.slnx
 ```
 
-### Local HTTPS Profile
+Integration tests require Docker because Testcontainers creates a disposable SQL Server.
+
+---
+
+# Build the system from scratch
+
+Follow these stages in order. Confirm each stage works before adding the next.
+
+## 1. Create the solution
 
 ```bash
-# Build the project in Release configuration
-dotnet build -c Release
+mkdir QuickChat && cd QuickChat
+dotnet new sln -n QuickChat --format slnx
+dotnet new webapi -n QuickChat.Api --framework net10.0
+dotnet new classlib -n QuickChat.Core --framework net10.0
+dotnet new classlib -n QuickChat.Infrastructure --framework net10.0
+dotnet new xunit -n QuickChat.Tests.Unit --framework net10.0
+dotnet new xunit -n QuickChat.Tests.Integration --framework net10.0
 
-# Run with HTTPS
-dotnet run --launch-profile https
+dotnet sln QuickChat.slnx add QuickChat.Api/QuickChat.Api.csproj
+dotnet sln QuickChat.slnx add QuickChat.Core/QuickChat.Core.csproj
+dotnet sln QuickChat.slnx add QuickChat.Infrastructure/QuickChat.Infrastructure.csproj
+dotnet sln QuickChat.slnx add QuickChat.Tests.Unit/QuickChat.Tests.Unit.csproj
+dotnet sln QuickChat.slnx add QuickChat.Tests.Integration/QuickChat.Tests.Integration.csproj
 
-# Access API documentation
-# Open https://localhost:7092/scalar
+dotnet add QuickChat.Infrastructure/QuickChat.Infrastructure.csproj reference QuickChat.Core/QuickChat.Core.csproj
+dotnet add QuickChat.Api/QuickChat.Api.csproj reference QuickChat.Core/QuickChat.Core.csproj
+dotnet add QuickChat.Api/QuickChat.Api.csproj reference QuickChat.Infrastructure/QuickChat.Infrastructure.csproj
+dotnet add QuickChat.Tests.Unit/QuickChat.Tests.Unit.csproj reference QuickChat.Core/QuickChat.Core.csproj
+dotnet add QuickChat.Tests.Integration/QuickChat.Tests.Integration.csproj reference QuickChat.Api/QuickChat.Api.csproj
 ```
 
----
+Why three application projects?
 
-## 🧪 Testing
+- `Core` describes the domain without knowing storage or HTTP.
+- `Infrastructure` implements database, cache, and AI integrations.
+- `Api` handles HTTP, authentication, SignalR, middleware, and startup.
 
-### Run All Tests
+## 2. Model and migrate the database
+
+Create these entities in `QuickChat.Core/Entities`:
+
+- `User`: Identity user plus `DisplayName`
+- `Role`: Identity role
+- `Room`: name and creation time
+- `UserRoom`: user-to-room membership
+- `Message`: sender, room, content, and timestamp
+
+Relationships:
+
+```text
+User 1 ── many Message
+Room 1 ── many Message
+User many ── many Room through UserRoom
+```
+
+Use the [existing entities](QuickChat.Core/Entities) as reference. Create an `AppDbContext` that inherits from `IdentityDbContext<User, Role, int>`. Configure the `UserRoom` composite key, relationships, lengths, delete behavior, and message-history indexes.
+
+Reference: [AppDbContext.cs](QuickChat.Infrastructure/Data/AppDbContext.cs).
 
 ```bash
-dotnet test
+dotnet add QuickChat.Infrastructure package Microsoft.EntityFrameworkCore.SqlServer
+dotnet add QuickChat.Infrastructure package Microsoft.EntityFrameworkCore.Tools
+dotnet tool install --global dotnet-ef
+dotnet ef migrations add InitialCreate \
+  --project QuickChat.Infrastructure \
+  --startup-project QuickChat.Api
 ```
 
-### Tests Defined in Source
+## 3. Add Identity and JWT
 
-| Test Category | Number of Tests | Status |
-|:---|---:|:---|
-| Unit Tests | 15 | Run with `dotnet test` |
-| Integration Tests | 22 | Require the integration-test environment |
-| Total | 37 | Counted from active `[Fact]` attributes |
-
-Integration tests require an explicit SQL Server connection. For local development:
+Configure Identity with EF stores, then add JWT bearer authentication:
 
 ```bash
-export TEST_DB_CONNECTION='Server=localhost;Database=QuickChatTestDb_Integration;User Id=sa;Password=YOUR_PASSWORD;Trusted_Connection=false;Encrypt=false;TrustServerCertificate=true;Connect Timeout=5;'
-dotnet test
+dotnet add QuickChat.Api package Microsoft.AspNetCore.Authentication.JwtBearer
+dotnet add QuickChat.Api package Microsoft.AspNetCore.Identity.EntityFrameworkCore
 ```
 
-Do not commit a real SQL Server password. CI supplies an isolated, ephemeral test connection through its environment.
+Implement:
+
+| Method | Route | Purpose |
+|---|---|---|
+| POST | `/api/Auth/register` | Validate and create a user |
+| POST | `/api/Auth/login` | Verify password and issue JWT |
+
+Include username, email, numeric user ID, and display name in the token. Never commit its signing key. Reference: [AuthController.cs](QuickChat.Api/Controllers/AuthController.cs).
+
+## 4. Build rooms and message history
+
+Create protected controllers for rooms and messages. Keep database work behind interfaces such as `IMessageService`, and return DTOs instead of EF entities.
+
+Use cursor pagination based on `(SentAt, Id)` for stable history while new messages arrive.
+
+References: [RoomsController](QuickChat.Api/Controllers/RoomsController.cs), [MessagesController](QuickChat.Api/Controllers/MessagesController.cs), and [message service interface](QuickChat.Core/Interfaces/IMessageService.cs).
+
+## 5. Add SignalR
+
+Map the hub:
+
+```csharp
+app.MapHub<ChatHub>("/chathub");
+```
+
+Implement this order:
+
+1. Resolve the authenticated user from JWT claims.
+2. Validate room membership.
+3. Add/remove connections from SignalR groups.
+4. Validate and save messages.
+5. Invalidate cached room history.
+6. Broadcast to other room members.
+
+Reference: [ChatHub.cs](QuickChat.Api/Hubs/ChatHub.cs).
+
+## 6. Create the browser client
+
+Under `QuickChat.Api/wwwroot`, create:
+
+- `index.html` for login/register and chat layout;
+- `css/chat.css` for responsive presentation;
+- `js/chat.js` for authentication, session storage, SignalR, rooms, and messages.
+
+Flow:
+
+```text
+Register/Login → receive JWT → connect to ChatHub → join room → chat
+```
+
+Use SignalR's `accessTokenFactory`. Keep the token in `sessionStorage`, never source code. Reference: [wwwroot](QuickChat.Api/wwwroot).
+
+## 7. Add memory and Redis caching
+
+Define `ICacheService` in Core. Implement memory cache for one process and Redis for distributed instances. Cache history reads only; SQL remains authoritative. Invalidate the room-history version after saving a message and fall back to SQL if Redis fails.
+
+```text
+CacheSettings__Provider=Memory
+```
+
+or:
+
+```text
+CacheSettings__Provider=Redis
+ConnectionStrings__RedisConnection=localhost:6379
+```
+
+Reference: [Infrastructure services](QuickChat.Infrastructure/Services).
+
+## 8. Add optional Ollama replies
+
+Implement `IAiService` with `HttpClient` calling Ollama's `/api/generate`. Keep AI optional so chat works without it. The UI should suggest replies only after an incoming message and must never send them automatically.
+
+References: [OllamaAiService](QuickChat.Infrastructure/Services/OllamaAiService.cs) and [AiController](QuickChat.Api/Controllers/AiController.cs).
+
+## 9. Add production safeguards
+
+Before deployment, add:
+
+- global exception middleware;
+- rate limiting and environment-specific CORS;
+- HTTPS-only hosting;
+- Serilog and correlation IDs;
+- OpenTelemetry;
+- liveness and dependency health checks;
+- transient SQL retries.
+
+QuickChat retries SQL error `40613`, which occurs while an auto-paused Azure database wakes. References: [Program.cs](QuickChat.Api/Program.cs) and [DependencyInjection.cs](QuickChat.Infrastructure/DependencyInjection.cs).
+
+## 10. Test and containerize
+
+Use unit tests for entity rules. Use integration tests for authentication, controllers, migrations, authorization, errors, and health. Testcontainers supplies a real disposable SQL Server.
+
+Use a multi-stage Dockerfile: restore, build, publish, then copy only output into an ASP.NET runtime image. Compose supplies SQL, Redis, Ollama, and volumes. GitHub Actions formats, builds, tests, scans, and publishes the image.
+
+References: [Dockerfile](Dockerfile), [Compose](docker-compose.yml), and [CI workflow](.github/workflows/ci-cd.yml).
 
 ---
 
-## 🐳 Deployment Status
+# API reference
 
-Deployment artifacts are not yet included. Add and test a `Dockerfile`, environment-specific secret management, restricted production origins, and a deployment workflow before documenting production commands.
+Scalar provides the complete interactive contract at `/scalar` in Development.
 
----
+| Method | Route | Auth | Purpose |
+|---|---|---:|---|
+| POST | `/api/Auth/register` | No | Create an account |
+| POST | `/api/Auth/login` | No | Obtain a JWT |
+| GET | `/api/Rooms` | Yes | List rooms |
+| POST | `/api/Rooms` | Yes | Create a room |
+| POST | `/api/Rooms/{roomId}/join` | Yes | Join a room |
+| GET | `/api/Messages/room/{roomId}` | Yes | Get paginated history |
+| POST | `/api/Ai/smartreply` | Yes | Generate local AI suggestions |
+| GET | `/api/Ai/status` | Yes | Check AI availability |
+| GET | `/health/live` | No | Process liveness |
+| GET | `/health/ready` | No | Dependency readiness |
+| GET | `/api/health` | No | Simple status JSON |
 
-## 🐛 Troubleshooting
+SignalR endpoint: `/chathub`.
 
-### Common Issues and Solutions
+## Configuration
 
-| Issue | Cause | Solution |
-|:---|:---|:---|
-| **Messages not appearing** | JWT claim mismatch | Ensure token contains `NameIdentifier` or `Sub` claim |
-| **SignalR connection fails** | CORS or network issue | Check CORS configuration and network connectivity |
-| **"Room not found" error** | Database has no rooms | Room 1 is auto-created on first join |
-| **401 Unauthorized** | Invalid or expired token | Get a fresh token via login endpoint |
-| **Messages only appear for sender** | Using `Clients.Group` instead of `Clients.OthersInGroup` | Fixed in latest version |
-| **JoinRoom hangs** | User not authenticated | Check JWT token validity |
-| **Debug panel not showing** | Browser cache | Hard refresh (`Ctrl+F5`) |
-| **Room creation returns 401** | Token expired or invalid | Get a fresh token |
+Double underscores in environment variables represent nested JSON keys.
 
-### SignalR Debugging
+| Setting | Meaning |
+|---|---|
+| `ConnectionStrings__DefaultConnection` | SQL Server connection |
+| `ConnectionStrings__RedisConnection` | Redis connection when selected |
+| `JwtSettings__SecretKey` | Token signing secret |
+| `JwtSettings__Issuer` / `Audience` | Token issuer and audience |
+| `CacheSettings__Provider` | `Memory` or `Redis` |
+| `AiSettings__Enabled` | Enables Ollama integration |
+| `AiSettings__BaseUrl` | Ollama server URL |
+
+## Design decisions
+
+### Why SignalR?
+
+It delivers events over a persistent connection. Polling adds latency and repeated HTTP requests.
+
+### Why SQL Server?
+
+Users, memberships, rooms, and messages are relational. SQL Server works naturally with Identity and EF migrations and provides durable storage.
+
+### Why memory and Redis?
+
+Memory cache is free and simple for one instance. Redis shares cache across multiple instances but adds infrastructure and cost. Both implement the same interface.
+
+### Why optional Ollama?
+
+Normal chat must not depend on AI. Ollama supports private local experimentation, while the Azure F1 demo stays small and inexpensive.
+
+### Why startup migrations?
+
+They simplify this learning deployment. SQL retries handle free-database wake-up. A larger production system would normally run migrations as a separate controlled job.
+
+## Performance and limitations
+
+The repository contains a [k6 load-test profile](performance-tests/load-test.js), but no committed benchmark results. This README therefore makes no unsupported improvement claims.
+
+Implemented optimizations include async I/O, SQL indexes, cursor pagination, connection pooling, targeted SignalR broadcasts, versioned cache invalidation, and rate limiting.
+
+Known limitations:
+
+- Azure F1 has a daily CPU allowance and no Always On.
+- The free SQL database may cause a slow cold start.
+- Memory cache clears when the worker restarts.
+- AI and Scalar are disabled in Production.
+- The portfolio UI has no email verification or password recovery.
+
+## Azure deployment notes
+
+The live app uses a prebuilt ZIP, F1, Azure SQL's free offer with AutoPause, memory cache, AI disabled, HTTPS-only, and WebSockets.
+
+The Azure automation now matches that topology. [main.bicep](infrastructure/main.bicep) creates or updates only:
+
+- one Linux F1 App Service plan;
+- one Linux web app running .NET 10;
+- its production settings and Azure SQL connection string.
+
+It deliberately does **not** create SQL, Redis, Key Vault, Application Insights, or a container registry. The existing free SQL database remains separate so redeploying the application cannot replace or delete its data.
+
+### Deploy manually from a workstation
+
+Before deployment, create the Azure SQL free-offer database separately and verify that it uses `UseFreeLimit=True` and `AutoPause`. Then export the secrets without placing them in shell history:
 
 ```bash
-# Enable SignalR server-side logging
-"Logging": {
-  "LogLevel": {
-    "Microsoft.AspNetCore.SignalR": "Debug"
-  }
-}
+read -s -p "SQL admin password: " SQL_ADMIN_PASSWORD
+echo
+export SQL_ADMIN_PASSWORD
+
+JWT_SECRET=$(openssl rand -base64 48)
+export JWT_SECRET
+
+./infrastructure/deploy.sh
 ```
 
----
+The script checks that the existing database can be found before changing the app. Its defaults reproduce the public demo. Override a name when deploying a fork:
 
-## 🤝 Contributing
+```bash
+export RESOURCE_GROUP=rg-quickchat
+export LOCATION=southeastasia
+export APP_SERVICE_PLAN=plan-quickchat-free
+export WEB_APP=your-globally-unique-app-name
+export SQL_SERVER_NAME=your-existing-sql-server
+export SQL_DATABASE_NAME=your-existing-free-database
+./infrastructure/deploy.sh
+```
 
-### Development Process
+The script publishes the application, applies Bicep, adds the web app's possible outbound IP addresses to the SQL firewall, performs ZIP deployment, and verifies `/health/live`.
 
-1. **Fork** the repository
-2. **Clone** your fork (replace the owner): `git clone https://github.com/YOUR_USERNAME/QuickChat.git`
-3. **Create a branch**: `git checkout -b feature/your-feature`
-4. **Make changes** with tests
-5. **Commit**: `git commit -m 'Add: your feature'`
-6. **Push**: `git push origin feature/your-feature`
-7. **Open Pull Request** to `main` branch
+### Deploy manually from GitHub Actions
 
-### Coding Standards
+The workflow is intentionally `workflow_dispatch` only—it never deploys or changes Azure merely because code was pushed.
 
-| Aspect | Standard |
-|:---|:---|
-| Language | C# with the .NET 10 SDK defaults |
-| Formatting | Follow .NET default |
-| Comments | XML documentation for public APIs |
-| Tests | xUnit + FluentAssertions |
-| Architecture | Layered API, Core, and Infrastructure projects |
+In the GitHub repository, create a `production` environment and add these environment secrets:
 
----
+| Secret | Purpose |
+|---|---|
+| `AZURE_CREDENTIALS` | JSON credentials consumed by `azure/login` |
+| `SQL_ADMIN_PASSWORD` | Password for the existing SQL login |
+| `JWT_SECRET` | Random JWT signing key of at least 32 characters |
 
-## 📚 Resources & Further Reading
+Grant the Azure identity permission to update the target resource group and SQL firewall. Then open **Actions → Deploy free Azure demo → Run workflow**, review every resource name, and run it. The workflow publishes a ZIP, applies the same Bicep template, configures SQL firewall IPs, deploys, and checks liveness.
 
-### Official Documentation
+The default workflow inputs target this repository's current demo. Forks must change the globally unique web-app and SQL-server names.
 
-- [.NET 10 Documentation](https://learn.microsoft.com/en-us/dotnet/)
-- [SignalR Documentation](https://learn.microsoft.com/en-us/aspnet/core/signalr/)
-- [EF Core Documentation](https://learn.microsoft.com/en-us/ef/core/)
-- [Scalar Documentation](https://scalar.com/docs)
-- [Ollama Documentation](https://ollama.com/docs)
+### Cost boundary
 
-## ❓ FAQ
+The template requests the F1 App Service SKU and connects to an already existing database. It contains no paid Redis or B1 resources. Nevertheless, Azure availability and free-offer rules can change, so inspect the deployment preview and the portal's SKU before approving a run.
 
-<details>
-<summary>Why did you choose .NET 10?</summary>
-.NET 10 offers the latest features, best performance, and long-term support for enterprise applications.
-</details>
+Azure budgets alert you but do not cap spending automatically.
 
-<details>
-<summary>Can I use this in production?</summary>
-Treat the current repository as a development project. Rate limiting is implemented and non-development environments select a restricted CORS policy, but its origins are placeholders. Before production, replace those origins, add response-security headers, make rate-limit configuration authoritative, add deployment artifacts and observability, and validate the application and load-test thresholds in the target environment. Production secrets should come from a managed secret store; .NET User Secrets are for local development only.
-</details>
+## Troubleshooting
 
-<details>
-<summary>How do I add a frontend?</summary>
-Build a React, Angular, or Vue app that consumes the REST API and SignalR hub.
-</details>
+### `docker compose` says `unknown shorthand flag: d`
 
-<details>
-<summary>Can I use a different AI provider?</summary>
-Yes! Implement the `IAiService` interface for any AI provider.
-</details>
+```bash
+docker compose version
+docker-compose version
+```
 
-<details>
-<summary>Is this project free to use?</summary>
-Yes. QuickChat is distributed under the MIT License; see [`LICENSE`](LICENSE) for its terms.
-</details>
+Install the Compose plugin or use `docker-compose up -d` if the legacy command exists.
 
-<details>
-<summary>Why aren't my messages appearing?</summary>
-Check that your JWT token contains the correct claims. Use the updated `GetUserIdAsync()` method that supports multiple claim formats.
-</details>
+### `dotnet run` appears to hang
 
-<details>
-<summary>What's the difference between Clients.Group and Clients.OthersInGroup?</summary>
-`Clients.Group` broadcasts to everyone including the sender. `Clients.OthersInGroup` excludes the sender, which is more efficient for real-time chat.
-</details>
+Servers keep running while waiting for requests. Use a second terminal:
 
-<details>
-<summary>How do I create a room?</summary>
-Send a `POST` request to `/api/Rooms` with `{ "name": "Room Name", "description": "Optional", "isPrivate": false }` and your JWT token.
-</details>
+```bash
+curl http://localhost:5009/health/live
+```
 
-<details>
-<summary>How do I get message history?</summary>
-Send a `GET` request to `/api/Messages/room/{roomId}?page=1&pageSize=10` with your JWT token.
-</details>
+### A migration says a table already exists
 
----
+The schema and migration history disagree. For disposable local work, create a new empty database. Never delete data you need.
 
-## 📄 License
+### SignalR or AI returns `401`
+
+Sign in again. The JWT may have expired or the development signing key may have changed.
+
+### Azure returns `403`
+
+```bash
+az webapp show \
+  --resource-group rg-quickchat \
+  --name app-quickchat-kabbo-2026 \
+  --query "{state:state,usage:usageState}" \
+  --output table
+```
+
+`QuotaExceeded` means the F1 daily allowance is exhausted. It resets at midnight UTC.
+
+### Azure returns `503` during a cold start
+
+Check `/health/live` and then `/health/ready`. The worker or SQL database may still be waking up.
+
+## Security checklist
+
+- Never commit `.env`, passwords, signing keys, or Azure credentials.
+- Use a different JWT key in every environment.
+- Keep HTTPS-only enabled.
+- Restrict SQL firewall rules.
+- Treat budgets as alerts, not spending caps.
+- Do not enter sensitive information into demo accounts.
+- Rotate any secret accidentally displayed publicly.
+
+## Contributing
+
+```bash
+dotnet format --verify-no-changes
+dotnet build QuickChat.slnx --configuration Release
+dotnet test QuickChat.slnx --configuration Release
+```
+
+Create a focused branch, test the change, and explain its purpose in the pull request.
+
+## License
 
 QuickChat is available under the [MIT License](LICENSE).
 
 ---
 
-## 📞 Support & Resources
-
-| Resource | Link |
-|:---|:---|
-| **Repository** | [kupiMZS/QuickChat](https://github.com/kupiMZS/QuickChat) |
-| **Issues** | [GitHub Issues](https://github.com/kupiMZS/QuickChat/issues) |
-
----
-
 <div align="center">
 
-### ⭐ Show Your Support
-
-If you found this project helpful, please give it a ⭐ on GitHub!
-
-### Built with ASP.NET Core, SignalR, SQL Server, and Ollama
+Built to show how authentication, persistence, caching, real-time communication, optional AI, testing, and cloud deployment fit together in one understandable .NET system.
 
 </div>
