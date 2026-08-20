@@ -1,0 +1,173 @@
+name: Deploy free Azure demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      resource_group:
+        description: Existing or new resource group
+        required: true
+        default: rg-quickchat
+      location:
+        description: App Service region
+        required: true
+        default: southeastasia
+      app_service_plan:
+        description: F1 Linux App Service plan name
+        required: true
+        default: plan-quickchat-free
+      web_app:
+        description: Globally unique web app name
+        required: true
+        default: app-quickchat-kabbo-2026
+      sql_server:
+        description: Existing Azure SQL logical server name (without .database.windows.net)
+        required: true
+        default: sql-quickchat-kabbo-2026
+      sql_database:
+        description: Existing Azure SQL free database name
+        required: true
+        default: QuickChatDbFree
+      sql_admin_user:
+        description: Existing Azure SQL user
+        required: true
+        default: sqladmin
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quickchat-azure-production
+  cancel-in-progress: false
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  PUBLISH_DIRECTORY: '${{ github.workspace }}/publish'
+  DEPLOYMENT_PACKAGE: '${{ github.workspace }}/quickchat.zip'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Publish prebuilt application
+        run: dotnet publish QuickChat.Api/QuickChat.Api.csproj --configuration Release --output "$PUBLISH_DIRECTORY"
+
+      - name: Create ZIP package
+        working-directory: ${{ env.PUBLISH_DIRECTORY }}
+        run: zip -r "$DEPLOYMENT_PACKAGE" .
+
+      - name: Sign in to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Ensure resource group exists
+        run: >-
+          az group create
+          --name "${{ inputs.resource_group }}"
+          --location "${{ inputs.location }}"
+          --output none
+
+      - name: Verify the existing free SQL database
+        run: |
+          az sql db show \
+            --resource-group "${{ inputs.resource_group }}" \
+            --server "${{ inputs.sql_server }}" \
+            --name "${{ inputs.sql_database }}" \
+            --output none
+
+      - name: Deploy free App Service infrastructure
+        run: |
+          az deployment group create \
+            --name "quickchat-${GITHUB_RUN_ID}" \
+            --resource-group "${{ inputs.resource_group }}" \
+            --template-file infrastructure/main.bicep \
+            --parameters \
+              location="${{ inputs.location }}" \
+              appServicePlanName="${{ inputs.app_service_plan }}" \
+              webAppName="${{ inputs.web_app }}" \
+              sqlServerFqdn="${{ inputs.sql_server }}.database.windows.net" \
+              sqlDatabaseName="${{ inputs.sql_database }}" \
+              sqlAdminUser="${{ inputs.sql_admin_user }}" \
+              sqlAdminPassword="${{ secrets.SQL_ADMIN_PASSWORD }}" \
+              jwtSecret="${{ secrets.JWT_SECRET }}" \
+            --output none
+
+      - name: Allow current App Service outbound IPs through SQL firewall
+        shell: bash
+        run: |
+          set -euo pipefail
+          outbound_ips=$(az webapp show \
+            --resource-group "${{ inputs.resource_group }}" \
+            --name "${{ inputs.web_app }}" \
+            --query possibleOutboundIpAddresses \
+            --output tsv)
+
+          if [[ -z "$outbound_ips" ]]; then
+            echo "Azure returned no possible outbound IP addresses." >&2
+            exit 1
+          fi
+
+          IFS=',' read -ra ips <<< "$outbound_ips"
+          expected_rules=()
+          for index in "${!ips[@]}"; do
+            rule_name="AllowQuickChatApp${index}"
+            expected_rules+=("$rule_name")
+            az sql server firewall-rule create \
+              --resource-group "${{ inputs.resource_group }}" \
+              --server "${{ inputs.sql_server }}" \
+              --name "$rule_name" \
+              --start-ip-address "${ips[$index]}" \
+              --end-ip-address "${ips[$index]}" \
+              --output none
+          done
+
+          existing_rules=$(az sql server firewall-rule list \
+            --resource-group "${{ inputs.resource_group }}" \
+            --server "${{ inputs.sql_server }}" \
+            --query "[?starts_with(name, 'AllowQuickChatApp')].name" \
+            --output tsv)
+
+          while IFS= read -r rule_name; do
+            [[ -z "$rule_name" ]] && continue
+            if [[ " ${expected_rules[*]} " != *" $rule_name "* ]]; then
+              az sql server firewall-rule delete \
+                --resource-group "${{ inputs.resource_group }}" \
+                --server "${{ inputs.sql_server }}" \
+                --name "$rule_name" \
+                --yes \
+                --output none
+            fi
+          done <<< "$existing_rules"
+
+      - name: Deploy ZIP and restart application
+        run: |
+          az webapp deploy \
+            --resource-group "${{ inputs.resource_group }}" \
+            --name "${{ inputs.web_app }}" \
+            --src-path "$DEPLOYMENT_PACKAGE" \
+            --type zip \
+            --restart true \
+            --output none
+
+      - name: Verify application liveness
+        run: |
+          curl --fail --show-error --silent \
+            --retry 12 \
+            --retry-all-errors \
+            --retry-delay 15 \
+            --max-time 30 \
+            "https://${{ inputs.web_app }}.azurewebsites.net/health/live"
+
+      - name: Show deployment URL
+        run: echo "https://${{ inputs.web_app }}.azurewebsites.net/"

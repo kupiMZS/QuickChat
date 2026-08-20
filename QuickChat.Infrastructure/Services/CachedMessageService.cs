@@ -1,22 +1,21 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using QuickChat.Core.Entities;
+using QuickChat.Core.DTOs;
 using QuickChat.Core.Interfaces;
 using QuickChat.Infrastructure.Data;
 
 namespace QuickChat.Infrastructure.Services;
-
-public interface IMessageService
-{
-    Task<List<Message>> GetRecentMessagesAsync(int roomId, int count = 50);
-    Task InvalidateCacheAsync(int roomId);
-}
 
 public class CachedMessageService : IMessageService
 {
     private readonly AppDbContext _dbContext;
     private readonly ICacheService _cache;
     private readonly ILogger<CachedMessageService> _logger;
+
+    private const string VersionKeyPrefix = "room:{0}:messages:version";
+    private const string CacheKeyTemplate = "room:{0}:messages:v{1}:page:{2}:size:{3}";
+    private const int DefaultPageSize = 50;
+    private static readonly TimeSpan CacheExpiration = TimeSpan.FromMinutes(5);
 
     public CachedMessageService(
         AppDbContext dbContext,
@@ -28,37 +27,98 @@ public class CachedMessageService : IMessageService
         _logger = logger;
     }
 
-    public async Task<List<Message>> GetRecentMessagesAsync(int roomId, int count = 50)
+    public async Task<PagedResult<MessageDto>> GetRoomMessagesAsync(
+        int roomId,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
     {
-        string cacheKey = $"messages:room:{roomId}:recent:{count}";
+        if (page < 1) page = 1;
+        if (pageSize < 1 || pageSize > 100) pageSize = DefaultPageSize;
 
-        // Try cache first
-        var cached = await _cache.GetAsync<List<Message>>(cacheKey);
-        if (cached != null)
+        // Get current version for this room
+        var versionKey = string.Format(VersionKeyPrefix, roomId);
+        var version = await _cache.GetAsync<int?>(versionKey) ?? 0;
+
+        var cacheKey = string.Format(CacheKeyTemplate, roomId, version, page, pageSize);
+
+        try
         {
-            _logger.LogInformation("✅ Cache HIT for room {RoomId}", roomId);
-            return cached;
+            // Try cache
+            var cached = await _cache.GetAsync<PagedResult<MessageDto>>(cacheKey);
+            if (cached != null)
+            {
+                _logger.LogInformation("Cache HIT for room {RoomId}, page {Page}", roomId, page);
+                return cached;
+            }
+
+            _logger.LogInformation("Cache MISS for room {RoomId}, page {Page}", roomId, page);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Cache error for room {RoomId}, falling back to database", roomId);
         }
 
-        _logger.LogInformation("❌ Cache MISS for room {RoomId}", roomId);
-
         // Query database
-        var messages = await _dbContext.Messages
+        var query = _dbContext.Messages
             .Where(m => m.RoomId == roomId && !m.IsDeleted)
-            .OrderByDescending(m => m.SentAt)
-            .Take(count)
+            .OrderByDescending(m => m.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize + 1)
             .Include(m => m.User)
-            .ToListAsync();
+            .Select(m => new MessageDto(
+                m.Id,
+                m.Content,
+                m.SentAt,
+                m.UserId,
+                m.User.DisplayName,
+                m.RoomId))
+            .AsNoTracking();
 
-        // Cache for 5 minutes
-        await _cache.SetAsync(cacheKey, messages, TimeSpan.FromMinutes(5));
+        var items = await query.ToListAsync(cancellationToken);
 
-        return messages;
+        // ✅ Fixed: Handle empty data properly
+        var hasMore = items.Count > pageSize;
+        var data = hasMore ? items.Take(pageSize).ToList() : items;
+        int? nextCursor = null;
+        if (hasMore && data.Any())
+        {
+            nextCursor = data.Last().Id;
+        }
+
+        var result = new PagedResult<MessageDto>(data, nextCursor, hasMore);
+
+        // Store in cache
+        try
+        {
+            await _cache.SetAsync(cacheKey, result, CacheExpiration);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to cache messages for room {RoomId}", roomId);
+        }
+
+        return result;
     }
 
-    public async Task InvalidateCacheAsync(int roomId)
+    public async Task InvalidateRoomMessagesAsync(
+        int roomId,
+        CancellationToken cancellationToken = default)
     {
-        await _cache.RemoveByPatternAsync($"messages:room:{roomId}:recent:*");
-        _logger.LogInformation("🗑️ Cache invalidated for room {RoomId}", roomId);
+        try
+        {
+            var versionKey = string.Format(VersionKeyPrefix, roomId);
+            var currentVersion = await _cache.GetAsync<int?>(versionKey) ?? 0;
+            await _cache.SetAsync(versionKey, currentVersion + 1, TimeSpan.FromDays(30));
+
+            _logger.LogInformation(
+                "Invalidated cache version for room {RoomId}, new version: {Version}",
+                roomId,
+                currentVersion + 1);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to invalidate cache for room {RoomId}", roomId);
+        }
     }
 }

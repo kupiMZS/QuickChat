@@ -1,26 +1,26 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using QuickChat.Tests.Integration.Fixtures;
 using Xunit;
 
 namespace QuickChat.Tests.Integration.Controllers;
 
-public class AuthControllerTests : IClassFixture<CustomWebApplicationFactory>
+public class AuthControllerTests : BaseIntegrationTest
 {
-    private readonly HttpClient _client;
+    private HttpClient _client => Client;
 
-    public AuthControllerTests(CustomWebApplicationFactory factory)
-    {
-        _client = factory.CreateClient();
-    }
+    public AuthControllerTests(SqlServerFixture fixture) : base(fixture) { }
 
     [Fact]
     public async Task Register_Should_Return_Success()
     {
+        var username = "test_" + Guid.NewGuid().ToString("N")[..8];
         var request = new
         {
-            username = "test_" + Guid.NewGuid().ToString().Substring(0, 8),
-            email = "test@example.com",
+            username,
+            email = $"{username}@example.com",
             displayName = "Test User",
             password = "Password123!"
         };
@@ -71,6 +71,9 @@ public class AuthControllerTests : IClassFixture<CustomWebApplicationFactory>
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>();
         result.Should().ContainKey("token");
         result?["token"].Should().NotBeNullOrEmpty();
+
+        var token = new JwtSecurityTokenHandler().ReadJwtToken(result!["token"]);
+        token.Claims.Single(claim => claim.Type == "displayName").Value.Should().Be("Login User");
     }
 
     [Fact]

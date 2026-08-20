@@ -12,8 +12,8 @@ using QuickChat.Infrastructure.Data;
 namespace QuickChat.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260812125022_AddPerformanceIndexes")]
-    partial class AddPerformanceIndexes
+    [Migration("20260812204443_AddMessageQueryIndexes")]
+    partial class AddMessageQueryIndexes
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -154,9 +154,14 @@ namespace QuickChat.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RoomId");
-
                     b.HasIndex("UserId");
+
+                    b.HasIndex("RoomId", "SentAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("IX_Messages_RoomId_SentAt");
+
+                    b.HasIndex("RoomId", "UserId", "SentAt")
+                        .HasDatabaseName("IX_Messages_RoomId_UserId_SentAt");
 
                     b.ToTable("Messages");
                 });

@@ -1,0 +1,16 @@
+.git
+**/bin
+**/obj
+TestResults
+.vscode
+.idea
+*.user
+*.suo
+*.pidb
+*.cache
+*.bak
+README.md
+*.md
+performance-tests/results
+.env
+*.env

@@ -27,7 +27,7 @@ public class ChatHub : Hub
         if (userId.HasValue)
         {
             _userConnections[userId.Value] = Context.ConnectionId;
-            
+
             var user = await _dbContext.Users.FindAsync(userId.Value);
             if (user != null)
             {
@@ -37,7 +37,7 @@ public class ChatHub : Hub
                 await Clients.All.SendAsync("UserOnline", userId.Value, user.DisplayName);
             }
         }
-        
+
         _logger.LogInformation($"✅ Client connected: {Context.ConnectionId}, UserId: {userId}");
         await base.OnConnectedAsync();
     }
@@ -56,12 +56,12 @@ public class ChatHub : Hub
                 await Clients.All.SendAsync("UserOffline", userId.Value);
             }
         }
-        
+
         _logger.LogInformation($"❌ Client disconnected: {Context.ConnectionId}, UserId: {userId}");
         await base.OnDisconnectedAsync(exception);
     }
 
-public async Task<object> SendMessage(int roomId, string content)
+    public async Task<object> SendMessage(int roomId, string content)
     {
         var userId = await GetUserIdAsync();
         _logger.LogInformation($"📩 SendMessage called: roomId={roomId}, content='{content}', userId={userId}");
@@ -150,7 +150,7 @@ public async Task<object> SendMessage(int roomId, string content)
 
         var exists = await _dbContext.UserRooms
             .AnyAsync(ur => ur.UserId == userId.Value && ur.RoomId == roomId);
-        
+
         if (!exists)
         {
             _dbContext.UserRooms.Add(new UserRoom
@@ -165,7 +165,7 @@ public async Task<object> SendMessage(int roomId, string content)
         }
 
         await Clients.Caller.SendAsync("JoinedRoom", roomId);
-        
+
         // ✅ NEW: Load message history when joining
         await LoadMessageHistory(roomId, 50);
     }
@@ -188,7 +188,7 @@ public async Task<object> SendMessage(int roomId, string content)
                 var username = word.TrimStart('@');
                 var user = await _dbContext.Users
                     .FirstOrDefaultAsync(u => u.UserName == username || u.DisplayName == username);
-                
+
                 if (user != null && user.Id != message.UserId)
                 {
                     mentionedUsers.Add(user);

@@ -1,36 +1,32 @@
 using System.Net;
 using FluentAssertions;
+using QuickChat.Tests.Integration.Fixtures;
 using Xunit;
 
 namespace QuickChat.Tests.Integration;
 
-public class HealthCheckTests : IClassFixture<CustomWebApplicationFactory>
+public class HealthCheckTests : BaseIntegrationTest
 {
-    private readonly HttpClient _client;
-
-    public HealthCheckTests(CustomWebApplicationFactory factory)
-    {
-        _client = factory.CreateClient();
-    }
+    public HealthCheckTests(SqlServerFixture fixture) : base(fixture) { }
 
     [Fact]
     public async Task Health_Endpoint_Should_Return_Ok()
     {
-        var response = await _client.GetAsync("/api/health");
+        var response = await Client.GetAsync("/api/health");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     [Fact]
     public async Task Detailed_Health_Endpoint_Should_Return_Ok()
     {
-        var response = await _client.GetAsync("/api/health/detailed");
+        var response = await Client.GetAsync("/api/health/detailed");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     [Fact]
     public async Task Root_Endpoint_Should_Return_Ok()
     {
-        var response = await _client.GetAsync("/");
+        var response = await Client.GetAsync("/");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 

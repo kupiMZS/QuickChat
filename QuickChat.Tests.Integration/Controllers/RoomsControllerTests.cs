@@ -1,18 +1,16 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using QuickChat.Tests.Integration.Fixtures;
 using Xunit;
 
 namespace QuickChat.Tests.Integration.Controllers;
 
-public class RoomsControllerTests : IClassFixture<CustomWebApplicationFactory>
+public class RoomsControllerTests : BaseIntegrationTest
 {
-    private readonly HttpClient _client;
+    private HttpClient _client => Client;
 
-    public RoomsControllerTests(CustomWebApplicationFactory factory)
-    {
-        _client = factory.CreateClient();
-    }
+    public RoomsControllerTests(SqlServerFixture fixture) : base(fixture) { }
 
     [Fact]
     public async Task GetRooms_Without_Token_Should_Return_Unauthorized()

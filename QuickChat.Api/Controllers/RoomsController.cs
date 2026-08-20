@@ -78,7 +78,7 @@ public class RoomsController : ControllerBase
         // Check if room name already exists
         var nameExists = await _dbContext.Rooms
             .AnyAsync(r => r.Name.ToLower() == request.Name.ToLower());
-        
+
         if (nameExists)
             return Conflict(new { error = $"A room named '{request.Name}' already exists" });
 
@@ -176,7 +176,7 @@ public class RoomsController : ControllerBase
         // Check if already a member
         var alreadyMember = await _dbContext.UserRooms
             .AnyAsync(ur => ur.UserId == userId.Value && ur.RoomId == roomId);
-        
+
         if (alreadyMember)
             return Conflict(new { error = "You are already a member of this room" });
 
@@ -210,7 +210,7 @@ public class RoomsController : ControllerBase
         // Check if user is a member
         var membership = await _dbContext.UserRooms
             .FirstOrDefaultAsync(ur => ur.UserId == userId.Value && ur.RoomId == roomId);
-        
+
         if (membership == null)
             return Conflict(new { error = "You are not a member of this room" });
 

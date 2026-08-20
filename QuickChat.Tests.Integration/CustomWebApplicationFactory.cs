@@ -2,16 +2,19 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using QuickChat.Infrastructure.Data;
 
 namespace QuickChat.Tests.Integration;
 
 public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
-    private static readonly object _lock = new object();
-    private static bool _databaseInitialized = false;
-    
-    private const string TestConnectionString = "Server=localhost;Database=QuickChatTestDb_Integration;User Id=sa;Password=MyDev@2026;Trusted_Connection=false;Encrypt=false;TrustServerCertificate=true;";
+    private readonly string _connectionString;
+
+    public CustomWebApplicationFactory(string connectionString)
+    {
+        _connectionString = connectionString;
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -28,25 +31,25 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                 services.Remove(descriptor);
             }
 
-            // Add SQL Server for testing
+            // Add SQL Server for testing using the container connection string
             services.AddDbContext<AppDbContext>(options =>
             {
-                options.UseSqlServer(TestConnectionString);
+                options.UseSqlServer(_connectionString);
             });
 
-            // Ensure database is created only once
-            lock (_lock)
-            {
-                if (!_databaseInitialized)
-                {
-                    var sp = services.BuildServiceProvider();
-                    using var scope = sp.CreateScope();
-                    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                    db.Database.EnsureDeleted();
-                    db.Database.EnsureCreated();
-                    _databaseInitialized = true;
-                }
-            }
+            // Apply the same migrations used by the application.
+            var sp = services.BuildServiceProvider();
+            using var scope = sp.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Database.Migrate();
+        });
+
+        // Reduce noisy EF Core logs during tests
+        builder.ConfigureLogging(logging =>
+        {
+            logging.ClearProviders();
+            logging.AddConsole();
+            logging.SetMinimumLevel(LogLevel.Warning);
         });
     }
 }

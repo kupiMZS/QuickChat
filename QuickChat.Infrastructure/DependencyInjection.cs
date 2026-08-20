@@ -17,26 +17,48 @@ namespace QuickChat.Infrastructure
             services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer(
                     configuration.GetConnectionString("DefaultConnection"),
-                    b => b.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName)));
-            
+                    b =>
+                    {
+                        b.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+                        b.EnableRetryOnFailure(
+                            maxRetryCount: 12,
+                            maxRetryDelay: TimeSpan.FromSeconds(15),
+                            errorNumbersToAdd: new[] { 40613 });
+                    }));
+
             return services;
         }
 
         public static IServiceCollection AddAiServices(this IServiceCollection services)
         {
-            services.AddHttpClient<IAiService, OllamaAiService>(client =>
+            services.AddHttpClient<IAiService, OllamaAiService>((serviceProvider, client) =>
             {
+                var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+                var baseUrl = configuration["AiSettings:BaseUrl"] ?? "http://localhost:11434";
+                client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
                 client.Timeout = TimeSpan.FromSeconds(30);
             });
-
-            services.AddScoped<IAiService, OllamaAiService>();
 
             return services;
         }
 
-        public static IServiceCollection AddCacheServices(this IServiceCollection services)
+        public static IServiceCollection AddCacheServices(
+            this IServiceCollection services,
+            IConfiguration configuration)
         {
-            services.AddScoped<ICacheService, RedisCacheService>();
+            var provider = configuration["CacheSettings:Provider"] ?? "Memory";
+
+            if (provider.Equals("Redis", StringComparison.OrdinalIgnoreCase))
+            {
+                services.AddRedisCache(configuration);
+                services.AddScoped<ICacheService, RedisCacheService>();
+            }
+            else
+            {
+                services.AddMemoryCache();
+                services.AddSingleton<ICacheService, MemoryCacheService>();
+            }
+
             services.AddScoped<IMessageService, CachedMessageService>();
             return services;
         }

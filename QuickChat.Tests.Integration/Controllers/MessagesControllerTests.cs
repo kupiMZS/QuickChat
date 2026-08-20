@@ -3,18 +3,16 @@ using System.Net.Http.Json;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using FluentAssertions;
+using QuickChat.Tests.Integration.Fixtures;
 using Xunit;
 
 namespace QuickChat.Tests.Integration.Controllers;
 
-public class MessagesControllerTests : IClassFixture<CustomWebApplicationFactory>
+public class MessagesControllerTests : BaseIntegrationTest
 {
-    private readonly HttpClient _client;
+    private HttpClient _client => Client;
 
-    public MessagesControllerTests(CustomWebApplicationFactory factory)
-    {
-        _client = factory.CreateClient();
-    }
+    public MessagesControllerTests(SqlServerFixture fixture) : base(fixture) { }
 
     [Fact]
     public async Task GetMessages_Without_Token_Should_Return_Unauthorized()

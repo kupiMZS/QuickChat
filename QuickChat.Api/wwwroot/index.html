@@ -4,15 +4,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>QuickChat</title>
-    <link rel="stylesheet" href="/css/chat.css">
+    <link rel="stylesheet" href="/css/chat.css?v=7.1">
 </head>
 <body>
+    <div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <span class="auth-logo">💬</span>
+                <div>
+                    <h1 id="authTitle">Welcome to QuickChat</h1>
+                    <p>Sign in or create an account to join the conversation.</p>
+                </div>
+            </div>
+
+            <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab active" id="loginTab" role="tab" aria-selected="true">Sign in</button>
+                <button type="button" class="auth-tab" id="registerTab" role="tab" aria-selected="false">Create account</button>
+            </div>
+
+            <form id="loginForm" class="auth-form">
+                <label for="loginUsername">Username</label>
+                <input id="loginUsername" name="username" autocomplete="username" required maxlength="50">
+                <label for="loginPassword">Password</label>
+                <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+                <button type="submit" class="auth-submit">Sign in</button>
+            </form>
+
+            <form id="registerForm" class="auth-form" hidden>
+                <label for="registerUsername">Username</label>
+                <input id="registerUsername" name="username" autocomplete="username" required maxlength="50">
+                <label for="registerDisplayName">Display name</label>
+                <input id="registerDisplayName" name="displayName" autocomplete="name" required maxlength="100">
+                <label for="registerEmail">Email</label>
+                <input id="registerEmail" name="email" type="email" autocomplete="email" required maxlength="254">
+                <label for="registerPassword">Password</label>
+                <input id="registerPassword" name="password" type="password" autocomplete="new-password" required minlength="6">
+                <small>Use at least 6 characters with uppercase, lowercase, and a number.</small>
+                <button type="submit" class="auth-submit">Create account</button>
+            </form>
+
+            <div class="auth-message" id="authMessage" aria-live="polite"></div>
+            <p class="auth-note">Portfolio demo · Please don’t enter sensitive personal information.</p>
+        </div>
+    </div>
+
     <div class="container">
         <!-- Header -->
         <div class="header">
-            <h2>💬 QuickChat <small>v3</small></h2>
+            <h2>💬 QuickChat <small>v7</small></h2>
             <div class="header-actions">
-                <button class="btn btn-warning btn-sm" onclick="switchUser()">🔄 Switch</button>
+                <button class="btn btn-warning btn-sm" id="switchUserBtn" onclick="switchUser()">Sign out</button>
             </div>
         </div>
 
@@ -24,6 +65,7 @@
             </span>
             <span>User: <strong id="userDisplay">—</strong></span>
             <span>Room: <strong id="roomDisplay">None</strong></span>
+            <span id="aiAvailability" class="ai-availability">AI: Checking…</span>
         </div>
 
         <!-- Room Controls -->
@@ -39,9 +81,23 @@
         <div class="chat-box" id="chatBox"></div>
 
         <!-- Input Area -->
-        <div class="input-area">
-            <input type="text" id="msgInput" placeholder="Type a message..." disabled />
-            <button id="sendBtn" disabled>Send</button>
+        <div class="composer">
+            <div class="suggestions-panel" id="suggestionsPanel" hidden>
+                <div class="suggestions-header">
+                    <strong>✨ Smart replies</strong>
+                    <div>
+                        <button type="button" id="regenerateSuggestionsBtn">Regenerate</button>
+                        <button type="button" id="dismissSuggestionsBtn">Dismiss</button>
+                    </div>
+                </div>
+                <div class="suggestion-chips" id="suggestionChips"></div>
+            </div>
+            <div class="ai-suggestion-status" id="aiSuggestionStatus" aria-live="polite"></div>
+            <div class="input-area">
+                <button id="suggestReplyBtn" class="suggest-reply-btn" hidden disabled title="Receive a message before requesting a suggestion">✨ Suggest</button>
+                <input type="text" id="msgInput" placeholder="Type a message..." disabled />
+                <button id="sendBtn" disabled>Send</button>
+            </div>
         </div>
 
         <!-- Debug Panel -->
@@ -57,6 +113,6 @@
 
     <!-- Scripts -->
     <script src="https://unpkg.com/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
-    <script src="/js/chat.js"></script>
+    <script src="/js/chat.js?v=7.1"></script>
 </body>
 </html>

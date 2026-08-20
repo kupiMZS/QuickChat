@@ -6,12 +6,19 @@
 const API_URL = window.location.protocol === 'file:'
     ? 'http://localhost:5009'
     : window.location.origin;
-const CLIENT_VERSION = '3';
+const CLIENT_VERSION = '7';
 
 // ===== DOM REFS =====
 const chatBox = document.getElementById('chatBox');
 const msgInput = document.getElementById('msgInput');
 const sendBtn = document.getElementById('sendBtn');
+const suggestReplyBtn = document.getElementById('suggestReplyBtn');
+const aiSuggestionStatus = document.getElementById('aiSuggestionStatus');
+const aiAvailability = document.getElementById('aiAvailability');
+const suggestionsPanel = document.getElementById('suggestionsPanel');
+const suggestionChips = document.getElementById('suggestionChips');
+const regenerateSuggestionsBtn = document.getElementById('regenerateSuggestionsBtn');
+const dismissSuggestionsBtn = document.getElementById('dismissSuggestionsBtn');
 const joinBtn = document.getElementById('joinBtn');
 const leaveBtn = document.getElementById('leaveBtn');
 const roomInput = document.getElementById('roomInput');
@@ -22,6 +29,12 @@ const connectionStatus = document.getElementById('connectionStatus');
 const debugInfo = document.getElementById('debugInfo');
 const debugState = document.getElementById('debugState');
 const clearDebugBtn = document.getElementById('clearDebugBtn');
+const authOverlay = document.getElementById('authOverlay');
+const authMessage = document.getElementById('authMessage');
+const loginTab = document.getElementById('loginTab');
+const registerTab = document.getElementById('registerTab');
+const loginForm = document.getElementById('loginForm');
+const registerForm = document.getElementById('registerForm');
 
 // ===== STATE =====
 let currentRoom = null;
@@ -32,6 +45,13 @@ let displayName = sessionStorage.getItem('quickchat_name') || 'User';
 let myUserId = sessionStorage.getItem('quickchat_userid');
 let pendingJoinMessage = null;
 let myUsername = sessionStorage.getItem('quickchat_username') || '';
+let latestIncomingMessage = null;
+let aiEnabled = false;
+let aiAvailable = false;
+let isSuggestingReply = false;
+let recentConversation = [];
+let suggestionAbortController = null;
+let suggestionRequestId = 0;
 
 // ============================================================
 //  UTILITY FUNCTIONS
@@ -86,7 +106,93 @@ function updateUI() {
         sendBtn.disabled = true;
     }
 
+    suggestReplyBtn.hidden = !aiEnabled;
+    suggestReplyBtn.disabled = !aiAvailable || !isConnected || !currentRoom || !latestIncomingMessage || isSuggestingReply;
+    if (aiEnabled && !latestIncomingMessage && !isSuggestingReply) {
+        suggestReplyBtn.title = 'Receive a message before requesting a suggestion';
+    } else if (latestIncomingMessage) {
+        suggestReplyBtn.title = 'Generate a reply to the latest incoming message';
+    }
+
+    aiAvailability.textContent = isSuggestingReply
+        ? 'AI: Generating…'
+        : !aiEnabled ? 'AI: Disabled' : aiAvailable ? 'AI: Ready' : 'AI: Offline';
+    aiAvailability.className = `ai-availability ${isSuggestingReply ? 'busy' : aiAvailable ? 'ready' : 'offline'}`;
+    regenerateSuggestionsBtn.disabled = isSuggestingReply;
+
     updateDebugState();
+}
+
+function rememberMessage(role, sender, content) {
+    recentConversation.push({ role, sender, content });
+    recentConversation = recentConversation.slice(-5);
+}
+
+function cancelSuggestionRequest() {
+    suggestionRequestId += 1;
+    suggestionAbortController?.abort();
+    suggestionAbortController = null;
+    isSuggestingReply = false;
+}
+
+function dismissSuggestions(clearStatus = true) {
+    cancelSuggestionRequest();
+    suggestionChips.innerHTML = '';
+    suggestionsPanel.hidden = true;
+    if (clearStatus) aiSuggestionStatus.textContent = '';
+    updateUI();
+}
+
+function renderSuggestions(suggestions) {
+    suggestionChips.innerHTML = '';
+    for (const suggestion of suggestions) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'suggestion-chip';
+
+        const tone = document.createElement('span');
+        tone.className = 'suggestion-tone';
+        tone.textContent = `${suggestion.tone}:`;
+        const text = document.createElement('span');
+        text.textContent = suggestion.text;
+        button.append(tone, text);
+
+        button.addEventListener('click', () => {
+            const existingDraft = msgInput.value.trim();
+            if (existingDraft && existingDraft !== suggestion.text &&
+                !window.confirm('Replace your current draft with this suggestion?')) {
+                return;
+            }
+            msgInput.value = suggestion.text;
+            msgInput.focus();
+            aiSuggestionStatus.textContent = 'Suggestion selected — edit it or press Send.';
+        });
+        suggestionChips.appendChild(button);
+    }
+    suggestionsPanel.hidden = suggestions.length === 0;
+}
+
+async function loadAiStatus() {
+    try {
+        const response = await fetch(`${API_URL}/api/Ai/status`, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!response.ok) {
+            aiEnabled = false;
+            aiAvailable = false;
+            return;
+        }
+
+        const status = await response.json();
+        aiEnabled = status.enabled === true;
+        aiAvailable = status.available === true;
+    } catch (error) {
+        aiEnabled = false;
+        aiAvailable = false;
+        debugLog(`Could not load AI status: ${error.message}`, 'error');
+    } finally {
+        updateUI();
+    }
 }
 
 function addMessage(text, type = 'system', sender = null, timestamp = null) {
@@ -104,11 +210,13 @@ function addMessage(text, type = 'system', sender = null, timestamp = null) {
         const senderClass = isMe ? 'me-sender' : 'other-sender';
         const time = timestamp ? formatTime(new Date(timestamp)) : formatTime(new Date());
         
-        div.innerHTML = `
-            <span class="sender ${senderClass}">${senderName}</span>
-            ${text}
-            <span class="timestamp">${time}</span>
-        `;
+        const senderSpan = document.createElement('span');
+        senderSpan.className = `sender ${senderClass}`;
+        senderSpan.textContent = senderName;
+        const timestampSpan = document.createElement('span');
+        timestampSpan.className = 'timestamp';
+        timestampSpan.textContent = time;
+        div.append(senderSpan, document.createTextNode(text), timestampSpan);
     }
 
     wrapper.appendChild(div);
@@ -118,93 +226,10 @@ function addMessage(text, type = 'system', sender = null, timestamp = null) {
 }
 
 // ============================================================
-//  AUTHENTICATION - FIXED
+//  AUTHENTICATION
 // ============================================================
 
-function getTokenFromUser() {
-    if (!token) {
-        token = prompt('🔑 Enter your JWT token:');
-        if (token) {
-            sessionStorage.setItem('quickchat_token', token);
-            
-            try {
-                const payload = JSON.parse(atob(token.split('.')[1]));
-                console.log('🔍 Full token payload:', payload);
-                
-                let userId = null;
-                let username = null;
-                
-                // ✅ Priority: nameidentifier → nameid → userId → id → sid → sub (if numeric)
-                const possibleIdClaims = [
-                    'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier',
-                    'nameid',
-                    'userId',
-                    'id',
-                    'sid'
-                ];
-                
-                for (const claim of possibleIdClaims) {
-                    if (payload[claim]) {
-                        const value = payload[claim];
-                        if (!isNaN(parseInt(value))) {
-                            userId = value;
-                            console.log(`✅ Found numeric user ID in claim '${claim}':`, userId);
-                            break;
-                        }
-                    }
-                }
-                
-                if (!userId && payload.sub && !isNaN(parseInt(payload.sub))) {
-                    userId = payload.sub;
-                    console.log('✅ Found numeric user ID in sub claim:', userId);
-                }
-                
-                username = payload.sub || payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || payload.unique_name || payload.name;
-                
-                if (userId) {
-                    myUserId = userId;
-                    sessionStorage.setItem('quickchat_userid', userId);
-                    console.log('✅ User ID stored:', userId);
-                    debugLog(`✅ User ID: ${userId}`, 'success');
-                } else {
-                    console.warn('⚠️ No numeric user ID found in token');
-                    debugLog('⚠️ No numeric user ID found in token', 'error');
-                    if (username) {
-                        myUserId = username;
-                        sessionStorage.setItem('quickchat_userid', username);
-                        console.log('✅ Using username as fallback:', username);
-                        debugLog(`⚠️ Using username as ID: ${username}`, 'warning');
-                    }
-                }
-                
-                if (username) {
-                    myUsername = username;
-                    sessionStorage.setItem('quickchat_username', username);
-                    console.log('✅ Username stored:', username);
-                }
-                
-            } catch (e) {
-                console.warn('Could not extract user ID from token:', e);
-                debugLog('Could not extract user ID from token', 'error');
-            }
-            
-            displayName = prompt('👤 Enter your name:', 'User') || 'User';
-            sessionStorage.setItem('quickchat_name', displayName);
-        }
-    } else {
-        myUserId = sessionStorage.getItem('quickchat_userid');
-        myUsername = sessionStorage.getItem('quickchat_username') || '';
-        if (myUserId) {
-            console.log('✅ User ID from session:', myUserId);
-            debugLog(`✅ User ID: ${myUserId}`, 'success');
-        }
-    }
-    userDisplay.textContent = displayName;
-    return !!token;
-}
-
-window.switchUser = function() {
-    if (connection) connection.stop();
+function clearAuthSession() {
     sessionStorage.removeItem('quickchat_token');
     sessionStorage.removeItem('quickchat_name');
     sessionStorage.removeItem('quickchat_userid');
@@ -213,15 +238,115 @@ window.switchUser = function() {
     myUserId = null;
     myUsername = '';
     displayName = 'User';
+}
+
+function parseToken(jwt) {
+    const encodedPayload = jwt.split('.')[1];
+    if (!encodedPayload) throw new Error('Invalid token');
+    const base64 = encodedPayload.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    return JSON.parse(decodeURIComponent(atob(padded).split('').map(char =>
+        `%${char.charCodeAt(0).toString(16).padStart(2, '0')}`).join('')));
+}
+
+function applyToken(jwt) {
+    const payload = parseToken(jwt);
+    if (payload.exp && Date.now() >= payload.exp * 1000) {
+        throw new Error('Your session has expired. Please sign in again.');
+    }
+
+    token = jwt;
+    sessionStorage.setItem('quickchat_token', token);
+    console.log('🔍 Authenticated token payload:', payload);
+                
+    let userId = null;
+                
+    const possibleIdClaims = [
+        'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier',
+        'nameid',
+        'userId',
+        'id',
+        'sid'
+    ];
+                
+    for (const claim of possibleIdClaims) {
+        if (payload[claim] && !isNaN(parseInt(payload[claim]))) {
+            userId = payload[claim];
+            break;
+        }
+    }
+                
+    if (!userId && payload.sub && !isNaN(parseInt(payload.sub))) userId = payload.sub;
+                
+    const username = payload.sub || payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || payload.unique_name || payload.name;
+                
+    myUserId = userId || username || null;
+    if (myUserId) sessionStorage.setItem('quickchat_userid', myUserId);
+                
+    myUsername = username || '';
+    if (myUsername) sessionStorage.setItem('quickchat_username', myUsername);
+
+    // The API issues the display name from the registered user record.
+    displayName = payload.displayName || username || 'User';
+    sessionStorage.setItem('quickchat_name', displayName);
+    userDisplay.textContent = displayName;
+}
+
+function showAuth(message = '') {
+    authMessage.textContent = message;
+    authMessage.className = 'auth-message';
+    authOverlay.hidden = false;
+    document.getElementById('loginUsername').focus();
+}
+
+function hideAuth() {
+    authMessage.textContent = '';
+    authOverlay.hidden = true;
+}
+
+function selectAuthMode(mode) {
+    const isLogin = mode === 'login';
+    loginForm.hidden = !isLogin;
+    registerForm.hidden = isLogin;
+    loginTab.classList.toggle('active', isLogin);
+    registerTab.classList.toggle('active', !isLogin);
+    loginTab.setAttribute('aria-selected', isLogin);
+    registerTab.setAttribute('aria-selected', !isLogin);
+    authMessage.textContent = '';
+    (isLogin ? document.getElementById('loginUsername') : document.getElementById('registerUsername')).focus();
+}
+
+async function authenticate(username, password) {
+    const response = await fetch(`${API_URL}/api/Auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.token) throw new Error(result.message || 'Sign in failed.');
+    applyToken(result.token);
+    hideAuth();
+    await startConnection();
+}
+
+window.switchUser = async function() {
+    if (connection) await connection.stop();
+    clearAuthSession();
+    latestIncomingMessage = null;
+    aiEnabled = false;
+    aiAvailable = false;
+    isSuggestingReply = false;
+    aiSuggestionStatus.textContent = '';
+    recentConversation = [];
+    cancelSuggestionRequest();
+    suggestionChips.innerHTML = '';
+    suggestionsPanel.hidden = true;
     chatBox.innerHTML = '';
     currentRoom = null;
     isConnected = false;
     connection = null;
     updateUI();
-    setTimeout(() => {
-        token = null;
-        if (getTokenFromUser()) startConnection();
-    }, 500);
+    showAuth();
 };
 
 // ============================================================
@@ -260,6 +385,15 @@ function createConnection() {
         const isMe = (msg.userId === userIdNum) || (myUsername && msg.displayName === myUsername);
         const type = isMe ? 'me' : 'other';
         addMessage(msg.content, type, msg.displayName, msg.sentAt);
+        if (!isMe) {
+            dismissSuggestions(false);
+            latestIncomingMessage = msg.content;
+            rememberMessage('incoming', msg.displayName || 'User', msg.content);
+            aiSuggestionStatus.textContent = 'New message received — smart replies are available.';
+            updateUI();
+        } else {
+            rememberMessage('outgoing', displayName, msg.content);
+        }
         debugLog(`Received: ${msg.displayName} -> ${msg.content}`);
     });
 
@@ -271,6 +405,7 @@ function createConnection() {
             const isMe = (msg.userId === userIdNum) || (myUsername && msg.displayName === myUsername);
             const type = isMe ? 'me' : 'history';
             addMessage(msg.content, type, msg.displayName, msg.sentAt);
+            rememberMessage(isMe ? 'outgoing' : 'incoming', msg.displayName || 'User', msg.content);
         });
         debugLog(`Loaded ${messages.length} history messages`);
     });
@@ -285,6 +420,7 @@ function createConnection() {
 
     connection.on('JoinedRoom', (roomId) => {
         currentRoom = roomId;
+        latestIncomingMessage = null;
         if (pendingJoinMessage) {
             pendingJoinMessage.textContent = `Joined room ${roomId}`;
             pendingJoinMessage.className = 'msg system';
@@ -296,6 +432,9 @@ function createConnection() {
 
     connection.on('LeftRoom', (roomId) => {
         currentRoom = null;
+        dismissSuggestions();
+        latestIncomingMessage = null;
+        recentConversation = [];
         addMessage(`Left room ${roomId}`, 'system');
         updateUI();
     });
@@ -323,6 +462,7 @@ function createConnection() {
     });
 
     connection.onclose(() => {
+        dismissSuggestions();
         isConnected = false;
         currentRoom = null;
         updateUI();
@@ -348,6 +488,9 @@ window.joinRoom = async function() {
     if (pendingJoinMessage) {
         pendingJoinMessage.remove();
     }
+    dismissSuggestions();
+    latestIncomingMessage = null;
+    recentConversation = [];
     pendingJoinMessage = addMessage(`Joining room ${roomId}...`, 'system');
     debugLog(`Joining room ${roomId}`);
     try {
@@ -369,6 +512,9 @@ window.leaveRoom = async function() {
         return;
     }
     try {
+        dismissSuggestions();
+        latestIncomingMessage = null;
+        recentConversation = [];
         await connection.invoke('LeaveRoom', currentRoom);
         debugLog(`LeaveRoom invoked for ${currentRoom}`);
     } catch (err) {
@@ -397,6 +543,9 @@ window.sendMessage = async function() {
         sendBtn.disabled = true;
         const sentMessage = await connection.invoke('SendMessage', currentRoom, text);
         msgInput.value = '';
+        rememberMessage('outgoing', displayName, sentMessage.content);
+        latestIncomingMessage = null;
+        dismissSuggestions();
         addMessage(sentMessage.content, 'me', 'You', sentMessage.sentAt);
         debugLog(`Message sent`, 'success');
     } catch (err) {
@@ -408,26 +557,86 @@ window.sendMessage = async function() {
     }
 };
 
+window.suggestReply = async function() {
+    if (!aiEnabled || !aiAvailable || !latestIncomingMessage || isSuggestingReply) return;
+
+    cancelSuggestionRequest();
+    const requestId = suggestionRequestId;
+    suggestionAbortController = new AbortController();
+    isSuggestingReply = true;
+    aiSuggestionStatus.textContent = '✨ Generating a reply…';
+    suggestionsPanel.hidden = true;
+    updateUI();
+
+    try {
+        const response = await fetch(`${API_URL}/api/Ai/smartreply`, {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                message: latestIncomingMessage,
+                messages: recentConversation
+            }),
+            signal: suggestionAbortController.signal
+        });
+        const result = await response.json().catch(() => ({}));
+
+        if (requestId !== suggestionRequestId) return;
+
+        if (!response.ok) {
+            throw new Error(result.error || `AI request failed (${response.status})`);
+        }
+        const suggestions = Array.isArray(result.suggestions) && result.suggestions.length
+            ? result.suggestions
+            : result.reply ? [{ tone: 'Friendly', text: result.reply }] : [];
+        if (suggestions.length === 0) {
+            throw new Error('AI returned an empty suggestion');
+        }
+
+        renderSuggestions(suggestions);
+        aiAvailable = true;
+        aiSuggestionStatus.textContent = 'Choose a suggestion, regenerate, or dismiss.';
+        debugLog(`${suggestions.length} smart replies generated`, 'success');
+    } catch (error) {
+        if (error.name === 'AbortError') return;
+        if (error.message.includes('503') || error.message.includes('unavailable')) {
+            aiAvailable = false;
+        }
+        aiSuggestionStatus.textContent = `Could not generate a suggestion: ${error.message}`;
+        debugLog(`Smart reply failed: ${error.message}`, 'error');
+    } finally {
+        if (requestId === suggestionRequestId) {
+            isSuggestingReply = false;
+            suggestionAbortController = null;
+            updateUI();
+        }
+    }
+};
+
 // ============================================================
 //  STARTUP
 // ============================================================
 
-function startConnection() {
-    if (!getTokenFromUser()) return;
-    
+async function startConnection() {
+    if (!token || connection?.state === signalR.HubConnectionState.Connected) return;
     createConnection();
-    
-    connection.start()
-        .then(() => {
-            isConnected = true;
-            updateUI();
-            debugLog('Connected', 'success');
-        })
-        .catch(err => {
-            debugLog(`Connection failed: ${err.message}`, 'error');
-            isConnected = false;
-            updateUI();
-        });
+    try {
+        await connection.start();
+        isConnected = true;
+        updateUI();
+        debugLog('Connected', 'success');
+        loadAiStatus();
+    } catch (err) {
+        debugLog(`Connection failed: ${err.message}`, 'error');
+        isConnected = false;
+        updateUI();
+        if (String(err.message).includes('401')) {
+            clearAuthSession();
+            showAuth('Your session is invalid or expired. Please sign in again.');
+        }
+    }
 }
 
 // ============================================================
@@ -444,6 +653,55 @@ msgInput.addEventListener('keypress', (e) => {
 joinBtn.onclick = window.joinRoom;
 leaveBtn.onclick = window.leaveRoom;
 sendBtn.onclick = window.sendMessage;
+suggestReplyBtn.onclick = window.suggestReply;
+regenerateSuggestionsBtn.onclick = window.suggestReply;
+dismissSuggestionsBtn.onclick = () => dismissSuggestions();
+loginTab.onclick = () => selectAuthMode('login');
+registerTab.onclick = () => selectAuthMode('register');
+
+loginForm.onsubmit = async event => {
+    event.preventDefault();
+    const button = loginForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    authMessage.textContent = 'Signing in…';
+    try {
+        await authenticate(loginForm.username.value.trim(), loginForm.password.value);
+        loginForm.password.value = '';
+    } catch (error) {
+        authMessage.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
+};
+
+registerForm.onsubmit = async event => {
+    event.preventDefault();
+    const button = registerForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    authMessage.textContent = 'Creating your account…';
+    try {
+        const values = Object.fromEntries(new FormData(registerForm));
+        const response = await fetch(`${API_URL}/api/Auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(values)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            const details = Array.isArray(result.errors) ? ` ${result.errors.join(' ')}` : '';
+            throw new Error((result.message || 'Registration failed.') + details);
+        }
+        authMessage.textContent = 'Account created. Signing you in…';
+        authMessage.className = 'auth-message success';
+        await authenticate(values.username, values.password);
+        registerForm.reset();
+    } catch (error) {
+        authMessage.className = 'auth-message';
+        authMessage.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
+};
 
 clearDebugBtn.onclick = () => {
     debugInfo.innerHTML = '';
@@ -457,5 +715,15 @@ clearDebugBtn.onclick = () => {
 console.log('💡 QuickChat helpers:');
 console.log('  - window.qc.sendMessage(roomId, "message")');
 
-getTokenFromUser();
-startConnection();
+if (token) {
+    try {
+        applyToken(token);
+        hideAuth();
+        startConnection();
+    } catch (error) {
+        clearAuthSession();
+        showAuth(error.message);
+    }
+} else {
+    showAuth();
+}
