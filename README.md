@@ -341,7 +341,7 @@ QuickChat uses one EF Core context for ASP.NET Identity tables and chat-domain t
 ### Chat-domain entity relationship diagram
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"background":"transparent","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","secondaryTextColor":"#f8fafc","secondaryBorderColor":"#c084fc","tertiaryColor":"#183c2a","tertiaryTextColor":"#f8fafc","tertiaryBorderColor":"#4ade80","lineColor":"#94a3b8","textColor":"#f8fafc","mainBkg":"#1e293b","nodeBorder":"#60a5fa","clusterBkg":"#111827","clusterBorder":"#64748b","titleColor":"#f8fafc","edgeLabelBackground":"#334155","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#64748b","signalTextColor":"#e2e8f0","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#60a5fa","labelTextColor":"#f8fafc","loopTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7","activationBkgColor":"#164e63","activationBorderColor":"#22d3ee","relationColor":"#94a3b8","relationLabelBackground":"#334155","relationLabelColor":"#f8fafc"}}}%%
+%%{init: {"theme":"base","themeVariables":{"darkMode":true,"background":"transparent","primaryColor":"#172554","primaryTextColor":"#ffffff","primaryBorderColor":"#60a5fa","secondaryColor":"#1e3a5f","secondaryTextColor":"#ffffff","secondaryBorderColor":"#93c5fd","tertiaryColor":"#334155","tertiaryTextColor":"#ffffff","tertiaryBorderColor":"#60a5fa","lineColor":"#cbd5e1","textColor":"#ffffff","titleColor":"#ffffff","edgeLabelBackground":"#0f172a","relationColor":"#cbd5e1","relationLabelBackground":"#0f172a","relationLabelColor":"#ffffff"}}}%%
 erDiagram
     USER ||--o{ MESSAGE : sends
     USER ||--o{ USER_ROOM : joins
@@ -393,7 +393,7 @@ erDiagram
 ASP.NET Core Identity creates additional tables for authentication and authorization:
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"background":"transparent","primaryColor":"#1e3a5f","primaryTextColor":"#f8fafc","primaryBorderColor":"#60a5fa","secondaryColor":"#3b2452","secondaryTextColor":"#f8fafc","secondaryBorderColor":"#c084fc","tertiaryColor":"#183c2a","tertiaryTextColor":"#f8fafc","tertiaryBorderColor":"#4ade80","lineColor":"#94a3b8","textColor":"#f8fafc","mainBkg":"#1e293b","nodeBorder":"#60a5fa","clusterBkg":"#111827","clusterBorder":"#64748b","titleColor":"#f8fafc","edgeLabelBackground":"#334155","actorBkg":"#1e293b","actorBorder":"#60a5fa","actorTextColor":"#f8fafc","signalColor":"#64748b","signalTextColor":"#e2e8f0","labelBoxBkgColor":"#1e293b","labelBoxBorderColor":"#60a5fa","labelTextColor":"#f8fafc","loopTextColor":"#f8fafc","noteBkgColor":"#422006","noteBorderColor":"#fbbf24","noteTextColor":"#fef3c7","activationBkgColor":"#164e63","activationBorderColor":"#22d3ee","relationColor":"#94a3b8","relationLabelBackground":"#334155","relationLabelColor":"#f8fafc"}}}%%
+%%{init: {"theme":"base","themeVariables":{"darkMode":true,"background":"transparent","primaryColor":"#172554","primaryTextColor":"#ffffff","primaryBorderColor":"#60a5fa","secondaryColor":"#1e3a5f","secondaryTextColor":"#ffffff","secondaryBorderColor":"#93c5fd","tertiaryColor":"#334155","tertiaryTextColor":"#ffffff","tertiaryBorderColor":"#60a5fa","lineColor":"#cbd5e1","textColor":"#ffffff","titleColor":"#ffffff","edgeLabelBackground":"#0f172a","relationColor":"#cbd5e1","relationLabelBackground":"#0f172a","relationLabelColor":"#ffffff"}}}%%
 erDiagram
     ASP_NET_USERS ||--o{ ASP_NET_USER_CLAIMS : has
     ASP_NET_USERS ||--o{ ASP_NET_USER_LOGINS : has
